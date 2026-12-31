@@ -53,3 +53,6 @@ x=rep(c,('Node *p = 0, *pp = 0, *c[2];','Node *p = 0, *pp = 0, *c[2]; ll x = 0, 
  # x and top are in one path only after access
  ('makeRoot(top); x->splay();','makeRoot(top); access(x); x->splay();'))
 open(O+'lctSub.h','w').write(x)
+# centroid decomposition, with the comment filled in
+x=rep(open(R+'graph/CentroidDecomposition.h').read(),('// handle the paths through c here (skip done vertices)','handle(adj, done, r, c, n);'))
+open(O+'centroids.h','w').write(x)
