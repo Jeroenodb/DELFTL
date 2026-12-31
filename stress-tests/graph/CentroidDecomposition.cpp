@@ -20,12 +20,12 @@ void solve(int r, int n) { // same as the listing, with the comment filled in
 	assert(comp(r, -1) == n);
 	maxLevel = max(maxLevel, ++level);
 	int c = -1;
-	auto dfs = [&](auto&& f, int v, int p) -> int {
-		sz[v] = 1;
-		for (int u : adj[v]) if (u != p && !done[u])
-			sz[v] += f(f, u, v);
-		if (c < 0 && 2*sz[v] >= n) c = v;
-		return sz[v];
+	auto dfs = [&](auto&& f, int at, int from) -> int {
+		sz[at] = 1;
+		for (int u : adj[at]) if (u != from && !done[u])
+			sz[at] += f(f, u, at);
+		if (c < 0 && 2*sz[at] >= n) c = at;
+		return sz[at];
 	};
 	dfs(dfs, r, -1), done[c] = 1;
 	vi cnt(n + 1);
