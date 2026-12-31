@@ -24,7 +24,7 @@ vi hullIndices(const vector<pt>& p) {
 		int s = sz(h) + 2;
 		for (int i : o) {
 			while (sz(h) >= s &&
-				ccw(p[h.end()[-2]], p[h.back()], p[i]) < 0) h.pop_back();
+				ccw(p[h.end()[-2]],p[h.back()],p[i]) < 0) h.pop_back();
 			h.push_back(i);
 		}
 		h.pop_back(), reverse(all(o));
