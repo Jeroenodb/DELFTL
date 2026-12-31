@@ -2,9 +2,9 @@
  * Author: Leon van der Waal
  * License: idk...
  * Source: DPLL
- * Description: Solves SAT problems in CNF form. Variables can be retrieved from BSP::val.
+ * Description: Solves SAT problems in CNF form. Variables can be retrieved from BCP::val.
  * Usage:
- * BSP problem(2);
+ * BCP problem(2);
  * problem.addClause({0,~1});
  * bool possible = problem.solve();
  * Time: didnt time yet
@@ -38,7 +38,7 @@ struct BCP{
         v = A(v), dl[v] = cl;
         val[v] = r, rv.pb(v);
     }
-    BCP(int n) : n(n), val(n,-1), dl(n), tc(n,1), tr(n+1), f(n+1), tm(n+1) {}
+    BCP(int n) : n(n), val(n,-1), dl(n), tc(n,1), tr(n+1), f(n+2), tm(n+1) {}
     bool dfs(int i){
         for(int j = tc[i]._Find_first(); j<M; j = tc[i]._Find_next(j)){
             g = n;

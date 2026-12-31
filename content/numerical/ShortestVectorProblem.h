@@ -10,7 +10,7 @@
  * Status: seems to work?
  */
 #pragma once
-#include "rng.h"
+#include "../contest/rng.h"
 
 typedef vector<ll> vl;
 typedef vector<vl> vvl;
@@ -21,7 +21,7 @@ auto inp(vl& v, vl& w){
     return s;
 }
 ll mu(vl& v, vl& w){ 
-    return llround(inp(v,w)/inp(w,w));
+    return llrint(inp(v,w)/inp(w,w));
 }
 void sub(vl& v, vl& w, ll c){
     rep(i,0,sz(v)) v[i] -= c*w[i];

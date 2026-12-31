@@ -26,7 +26,7 @@ int matInv(vector<vector<double>>& A) {
 			swap(A[j][i], A[j][c]), swap(tmp[j][i], tmp[j][c]);
 		swap(col[i], col[c]);
 		double v = A[i][i];
-		rep(j,i+1,n) {
+		rep(j,0,n) if (j != i) {
 			double f = A[j][i] / v;
 			A[j][i] = 0;
 			rep(k,i+1,n) A[j][k] -= f*A[i][k];
@@ -35,12 +35,6 @@ int matInv(vector<vector<double>>& A) {
 		rep(j,i+1,n) A[i][j] /= v;
 		rep(j,0,n) tmp[i][j] /= v;
 		A[i][i] = 1;
-	}
-
-	/// forget A at this point, just eliminate tmp backward
-	for (int i = n-1; i > 0; --i) rep(j,0,i) {
-		double v = A[j][i];
-		rep(k,0,n) tmp[j][k] -= v*tmp[i][k];
 	}
 
 	rep(i,0,n) rep(j,0,n) A[col[i]][col[j]] = tmp[i][j];

@@ -81,28 +81,17 @@ struct LinkCut {
 	void makeRoot(Node* u) { /// Move u to root of represented tree.
 		access(u);
 		u->splay();
-		if(u->c[0]) {
-			u->c[0]->p = 0;
-			u->c[0]->flip ^= 1;
-			u->c[0]->pp = u;
-			u->c[0] = 0;
-			u->fix();
-		}
+		u->flip ^= 1;
 	}
 	Node* access(Node* u) { /// Move u to root aux tree. Return the root of the root aux tree.
-		u->splay();
-		if(u->c[1]) {
-            u->c[1]->p=0;
-            u->c[1]->pp=u;
-            u->c[1]=0;
-            u->fix();
-        }
-		while (Node* pp = u->pp) {
-			pp->splay(); u->pp = 0;
-			if (pp->c[1]) {
-				pp->c[1]->p = 0; pp->c[1]->pp = pp; }
-			pp->c[1] = u; pp->fix(); u = pp;
+		Node* last = 0;
+		for (; u; u = u->pp) {
+			u->splay();
+			if (u->c[1]) u->c[1]->p = 0, u->c[1]->pp = u;
+			u->c[1] = last; u->fix();
+			if (last) last->pp = 0;
+			last = u;
 		}
-		return u;
+		return last;
 	}
 };

@@ -5,8 +5,8 @@
  */
 #pragma once
 
-template<typename T>
-T rk4(double t, T x, double dt, T df(double,T)){
+template<class T, class F>
+T rk4(double t, T x, double dt, F df){
     T k1 = dt*df(t,x), k2 = dt*df(t+dt/2, x+k1/2), 
       k3 = dt*df(t+dt/2, x+k2/2), k4 = dt*df(t+dt, x+k3);
     return x + k1/6 + k2/3 + k3/3 + k4/6;

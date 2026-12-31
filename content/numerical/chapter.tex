@@ -48,9 +48,9 @@
 
     Let $F(Q_k) \equiv 0 \pmod{x^{a}}$. We need to find $Q_{k+1} \equiv Q_k + x^a C \pmod{x^{2a}}$ such that $F(Q_{k+1}) \equiv 0 \pmod{x^{2a}}$.
 
-    Substituting $x = Q_{k+1}$ and $y=Q_k$ in the formula above, we get
+    For polynomial $F$: $F(x) = F(y) + (x-y)F'(y) + (x-y)^2 G(x,y)$ for some polynomial $G$. Substituting $x = Q_{k+1}$ and $y=Q_k$, we get
 
-    $F(Q_{k+1}) \equiv F(Q_k) + (Q_{k+1} - Q_k) F'(Q_k) + (Q_{k+1} - Q_k)^2 G(x, y) \pmod x^{2a}.$
+    $F(Q_{k+1}) \equiv F(Q_k) + (Q_{k+1} - Q_k) F'(Q_k) + (Q_{k+1} - Q_k)^2 G(x, y) \pmod{x^{2a}}.$
 
     Since $Q_{k+1} - Q_k \equiv 0 \pmod{x^a}$, it also holds that $(Q_{k+1} - Q_k)^2 \equiv 0 \pmod{x^{2a}}$, thus
 

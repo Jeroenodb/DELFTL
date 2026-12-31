@@ -21,16 +21,15 @@
 #pragma once
 
 #include "GeoBoilerplate.h"
-#include "lineIntersection.h"
 
 vector<pt> polygonCut(const vector<pt>& poly, pt s, pt e) {
 	vector<pt> res;
 	rep(i,0,poly.size()) {
 		pt cur = poly[i], prev = i ? poly[i-1] : poly.back();
-		bool side = ccw(s,e, cur) < 0;
-		if (side != (ccw(s,e, prev) < 0))
-			res.push_back(lineInter(s, e, cur, prev).second);
-		if (side)
+		auto a = ccw(s,e, cur), b = ccw(s,e, prev);
+		if ((a < 0) != (b < 0))
+			res.push_back(cur + (prev - cur) * (a / (a - b)));
+		if (a < 0)
 			res.push_back(cur);
 	}
 	return res;

@@ -22,4 +22,5 @@ template<class T> struct small {
 		return (T*)(buf + buf_ind);
 	}
 	void deallocate(T*, size_t) {}
+	bool operator==(const small&) const { return 1; }
 };

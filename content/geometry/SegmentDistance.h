@@ -12,7 +12,7 @@ Returns the shortest distance between point p and the line segment from point s 
 \includegraphics[width=\textwidth]{content/geometry/SegmentDistance}
 \end{minipage}
  * Usage: 
- * 	Point<double> a, b(2,2), p(1,1);
+ * 	pt a, b{2,2}, p{1,1};
  * 	bool onSegment = segDist(a,b,p) < 1e-10;
  * Status: tested
  */

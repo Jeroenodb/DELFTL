@@ -41,7 +41,7 @@ mi one() { return _mm256_set1_epi32(-1); }
 bool all_zero(mi m) { return _mm256_testz_si256(m, m); }
 bool all_one(mi m) { return _mm256_testc_si256(m, one()); }
 
-ll example_filteredDotProduct(int n, short* a, short* b) {
+ll example_filteredDotProduct(int n, short* a, short* b) { // for a*b >= 0
 	int i = 0; ll r = 0;
 	mi zero = _mm256_setzero_si256(), acc = zero;
 	while (i + 16 <= n) {

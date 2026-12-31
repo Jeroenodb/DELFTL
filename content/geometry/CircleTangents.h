@@ -12,7 +12,7 @@
  */
 #pragma once
 
-#include "GeoBoilerplate.h">
+#include "GeoBoilerplate.h"
 
 vector<pair<pt,pt>> tangents(pt c1, double r1, pt c2, double r2){
 	pt d = c2 - c1;

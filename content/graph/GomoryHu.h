@@ -5,7 +5,8 @@
  * Source: https://github.com/spaghetti-source/algorithm/blob/master/graph/gomory_hu_tree.cc#L102
  * Description: Given a list of edges representing an undirected flow graph,
  * returns edges of the Gomory-Hu tree. The max flow between any pair of
- * vertices is given by minimum edge weight along the Gomory-Hu tree path.
+ * vertices is given by minimum edge weight along the Gomory-Hu tree path. Only these values are
+ * guaranteed: removing a tree edge does not always give a minimum cut.
  * Time: $O(V)$ Flow Computations
  * Status: Tested on CERC 2015 J, stress-tested
  *

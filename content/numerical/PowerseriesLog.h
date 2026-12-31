@@ -24,8 +24,7 @@ vl deriv(vl a){
 }
 
 vl polylog(vl a, int n){
-    vl ad = deriv(a), ai = inverse(a,n), 
-        f = conv(ad,ai), i = integrate(f);
-    i.resize(n);
-    return i;
+    a = integrate(conv(deriv(a),inverse(a,n)));
+    a.resize(n);
+    return a;
 }

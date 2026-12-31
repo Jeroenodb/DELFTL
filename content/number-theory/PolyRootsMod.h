@@ -2,15 +2,15 @@
  * Author: Leon van der Waal
  * Source: Folklore
  * License: MIT
- * Description: Calculates all distinct roots of a polynomial $\mod mod$.
+ * Description: Calculates all distinct roots of a polynomial $\mod mod$, for $2 < mod < 2^{30}$.
  * Usage: only works for prime $mod$.
  * vi p = {mod-25,0,1};
  * vi roots = polyroots(p);
  * Time: $O(n^2 \log(mod))$, where $n$ is the degree of the polynomial
- * Status: seems to work?
+ * Status: stress-tested
  */
 #pragma once
-#include "rng.h"
+#include "../contest/rng.h"
 #include "ModPow.h"
 
 ll mul(ll a, ll b) {
@@ -60,18 +60,16 @@ vi powgcd(vi x, ll e, vi a, ll r = 1){
 }
 
 void rec(vi a, vi& b){
-    if (sz(a) == 2) b.push_back(mul(a[0],modpow(mod-a[1],mod-2)));
-    else while(true){
-        vi g = powgcd({rnd(0LL,mod-1),1},mod/2,a);
-        if (sz(g)>1 and sz(g)<sz(a)){
-            rec(g, b);
-            rec(polymod(a,g), b);
-            return;
-        }
-    }
+    if (sz(a) == 2) return b.push_back(mul(a[0],modpow(mod-a[1],mod-2)));
+    vi g;
+    do g = powgcd({rnd<int>(0,mod-1),1},mod/2,a);
+    while (sz(g)<2 or sz(g)==sz(a));
+    rec(g, b);
+    rec(polymod(a,g), b);
 }
 
 vi polyroots(vi a){
+    clear(a);
     if (sz(a)<2) return {};
     a = powgcd({0,1},mod,a,2);
     if (sz(a)<2) return {};

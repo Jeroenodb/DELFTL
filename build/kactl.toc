@@ -1,8 +1,8 @@
 \contentsline {chapter}{\numberline {1}Contest}{1}{chapter.1}%
 \contentsline {chapter}{\numberline {2}Mathematics}{1}{chapter.2}%
 \contentsline {section}{\numberline {2.1}Equations}{1}{section.2.1}%
-\contentsline {section}{\numberline {2.2}Recurrences}{1}{section.2.2}%
-\contentsline {section}{\numberline {2.3}Trigonometry}{1}{section.2.3}%
+\contentsline {section}{\numberline {2.2}Recurrences}{2}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Trigonometry}{2}{section.2.3}%
 \contentsline {section}{\numberline {2.4}Geometry}{2}{section.2.4}%
 \contentsline {subsection}{\numberline {2.4.1}Triangles}{2}{subsection.2.4.1}%
 \contentsline {subsection}{\numberline {2.4.2}Quadrilaterals}{2}{subsection.2.4.2}%
@@ -14,16 +14,12 @@
 \contentsline {subsection}{\numberline {2.8.1}Discrete distributions}{2}{subsection.2.8.1}%
 \contentsline {subsubsection}{Binomial distribution}{2}{section*.1}%
 \contentsline {subsubsection}{First success distribution}{2}{section*.2}%
-\contentsline {subsubsection}{Poisson distribution}{2}{section*.3}%
+\contentsline {subsubsection}{Poisson distribution}{3}{section*.3}%
 \contentsline {subsection}{\numberline {2.8.2}Continuous distributions}{3}{subsection.2.8.2}%
 \contentsline {subsubsection}{Uniform distribution}{3}{section*.4}%
 \contentsline {subsubsection}{Exponential distribution}{3}{section*.5}%
 \contentsline {subsubsection}{Normal distribution}{3}{section*.6}%
 \contentsline {section}{\numberline {2.9}Markov chains}{3}{section.2.9}%
-\contentsline {section}{\numberline {2.10}Pythagorean Triples}{3}{section.2.10}%
-\contentsline {section}{\numberline {2.11}Primes}{3}{section.2.11}%
-\contentsline {section}{\numberline {2.12}Estimates}{3}{section.2.12}%
-\contentsline {section}{\numberline {2.13}Mobius Function}{3}{section.2.13}%
 \contentsline {chapter}{\numberline {3}Combinatorial}{3}{chapter.3}%
 \contentsline {section}{\numberline {3.1}Combinatorial identities}{3}{section.3.1}%
 \contentsline {section}{\numberline {3.2}Permutations}{3}{section.3.2}%
@@ -31,9 +27,9 @@
 \contentsline {subsection}{\numberline {3.2.2}Cycles}{3}{subsection.3.2.2}%
 \contentsline {subsection}{\numberline {3.2.3}Derangements}{3}{subsection.3.2.3}%
 \contentsline {subsection}{\numberline {3.2.4}Burnside's lemma}{3}{subsection.3.2.4}%
-\contentsline {section}{\numberline {3.3}Partitions and subsets}{4}{section.3.3}%
-\contentsline {subsection}{\numberline {3.3.1}Partition function}{4}{subsection.3.3.1}%
-\contentsline {subsection}{\numberline {3.3.2}Lucas' Theorem}{4}{subsection.3.3.2}%
+\contentsline {section}{\numberline {3.3}Partitions and subsets}{3}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Partition function}{3}{subsection.3.3.1}%
+\contentsline {subsection}{\numberline {3.3.2}Lucas' Theorem}{3}{subsection.3.3.2}%
 \contentsline {subsection}{\numberline {3.3.3}Binomials}{4}{subsection.3.3.3}%
 \contentsline {section}{\numberline {3.4}General purpose numbers}{4}{section.3.4}%
 \contentsline {subsection}{\numberline {3.4.1}Bernoulli numbers}{4}{subsection.3.4.1}%
@@ -67,20 +63,20 @@
 \contentsline {section}{\numberline {7.3}DFS algorithms}{15}{section.7.3}%
 \contentsline {section}{\numberline {7.4}Coloring}{16}{section.7.4}%
 \contentsline {section}{\numberline {7.5}Heuristics}{16}{section.7.5}%
-\contentsline {section}{\numberline {7.6}Trees}{17}{section.7.6}%
+\contentsline {section}{\numberline {7.6}Trees}{16}{section.7.6}%
 \contentsline {section}{\numberline {7.7}Math}{18}{section.7.7}%
 \contentsline {subsection}{\numberline {7.7.1}Number of Spanning Trees}{18}{subsection.7.7.1}%
 \contentsline {subsection}{\numberline {7.7.2}Erdős–Gallai theorem}{18}{subsection.7.7.2}%
 \contentsline {chapter}{\numberline {8}Geometry}{18}{chapter.8}%
 \contentsline {section}{\numberline {8.1}Geometric primitives}{18}{section.8.1}%
 \contentsline {section}{\numberline {8.2}Circles}{19}{section.8.2}%
-\contentsline {section}{\numberline {8.3}Polygons}{20}{section.8.3}%
-\contentsline {section}{\numberline {8.4}Misc. Point Set Problems}{21}{section.8.4}%
-\contentsline {section}{\numberline {8.5}3D}{22}{section.8.5}%
+\contentsline {section}{\numberline {8.3}Polygons}{19}{section.8.3}%
+\contentsline {section}{\numberline {8.4}Misc. Point Set Problems}{20}{section.8.4}%
+\contentsline {section}{\numberline {8.5}3D}{21}{section.8.5}%
 \contentsline {chapter}{\numberline {9}Strings}{22}{chapter.9}%
-\contentsline {chapter}{\numberline {10}Various}{24}{chapter.10}%
-\contentsline {section}{\numberline {10.1}Intervals}{24}{section.10.1}%
-\contentsline {section}{\numberline {10.2}Misc. algorithms}{24}{section.10.2}%
+\contentsline {chapter}{\numberline {10}Various}{23}{chapter.10}%
+\contentsline {section}{\numberline {10.1}Intervals}{23}{section.10.1}%
+\contentsline {section}{\numberline {10.2}Misc. algorithms}{23}{section.10.2}%
 \contentsline {section}{\numberline {10.3}Dynamic programming}{24}{section.10.3}%
 \contentsline {section}{\numberline {10.4}Debugging tricks}{24}{section.10.4}%
 \contentsline {section}{\numberline {10.5}Optimization tricks}{24}{section.10.5}%

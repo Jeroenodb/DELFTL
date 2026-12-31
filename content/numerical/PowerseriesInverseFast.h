@@ -18,9 +18,9 @@ vl inverse(vl a, int n){
         vl m(all(a)-max(0,sz(a)-i)), g(i*=2);
         b.resize(i), m.resize(i);
         vl f = b; ntt(m), ntt(f);
-        rep(j,0,i) g[-j&(i-1)] = mul(mul(f[j],f[j]),m[j]);
+        rep(j,0,i) g[-j&(i-1)] = f[j]*f[j]%mod*m[j]%mod;
         ntt(g); ll inv = modpow(mod-i, mod-2);
-        rep(j,i/4,i/2) (b[j] += mul(g[j],inv)) %= mod;
+        rep(j,i/4,i/2) b[j] = g[j]*inv%mod;
     }
     b.resize(n);
     return b;

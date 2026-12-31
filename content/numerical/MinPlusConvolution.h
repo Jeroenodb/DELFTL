@@ -30,13 +30,10 @@ vi mpconv(vi v, vi w){
         for(int bl = 0; bl < M; bl += 4)
         for(int cl = bl; cl < bl + AC + 3; cl += 3)
         rep(bi, bl, bl+4){
-            V b = _mm256_load_si256((V*)B + bi);
+            V b = ((V*)B)[bi];
             rep(ci, cl, cl+3){
-                V ad = _mm256_set1_epi32(A[32 + ci - bi]);
-                V sum = _mm256_add_epi32(b, ad);
-                V c = _mm256_load_si256((V*)C + ci);
-                V mn = _mm256_min_epi32(c, sum); // _min_epu32 for unsigned ints
-                _mm256_store_si256((V*)C + ci, mn);
+                V &c = ((V*)C)[ci], a = _mm256_set1_epi32(A[32 + ci - bi]);
+                c = _mm256_min_epi32(c, _mm256_add_epi32(a, b)); // _min_epu32 for unsigned ints
             }
         }
         rep(i, md, l)

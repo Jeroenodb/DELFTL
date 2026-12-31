@@ -8,15 +8,15 @@
 #pragma once
 #include "NumberTheoreticTransform.h"
 
-
 vl inverse(vl a, int n){
-    vl b = {modpow(a[0],mod-2)}, m, k;
-    for (int i=1, j; i<n; i*=2){
-        m = vl(a.begin(),begin(a) + min(sz(a),i*2));
-        k = conv(m,b);
-        for (j=0, k[0]-=2; j<sz(k); ++j) k[j] = (mod-k[j])%mod;
+    vl b = {modpow(a[0],mod-2)};
+    a.resize(2*n);
+    for (int i=2; i<2*n; i*=2){
+        vl k = conv(vl(a.begin(),a.begin()+i),b);
+        for (ll& x : k) x = (mod-x)%mod;
+        k[0] = 1; // k = 2 - a*b
         b = conv(k,b);
-        b.resize(min(i*2,n));
+        b.resize(i);
     }
     b.resize(n);
     return b;

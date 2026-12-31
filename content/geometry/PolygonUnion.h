@@ -5,14 +5,13 @@
  * Source: https://codeforces.com/gym/101673/submission/50481926
  * Description: Calculates the area of the union of $n$ polygons (not necessarily
  * convex). The points within each polygon must be given in CCW order.
- * (Epsilon checks may optionally be added to sideOf/sgn, but shouldn't be needed.)
+ * (Epsilon checks may optionally be added to sgn, but shouldn't be needed.)
  * Time: $O(N^2)$, where $N$ is the total number of points
  * Status: stress-tested, Submitted on ECNA 2017 Problem A
  */
 #pragma once
 
 #include "Point.h"
-#include "sideOf.h"
 
 typedef Point<double> P;
 double rat(P a, P b) { return sgn(b.x) ? a.x/b.x : a.y/b.y; }
@@ -24,7 +23,7 @@ double polyUnion(vector<vector<P>>& poly) {
 		rep(j,0,sz(poly)) if (i != j) {
 			rep(u,0,sz(poly[j])) {
 				P C = poly[j][u], D = poly[j][(u + 1) % sz(poly[j])];
-				int sc = sideOf(A, B, C), sd = sideOf(A, B, D);
+				int sc = sgn(A.cross(B, C)), sd = sgn(A.cross(B, D));
 				if (sc != sd) {
 					double sa = C.cross(D, A), sb = C.cross(D, B);
 					if (min(sc, sd) < 0)

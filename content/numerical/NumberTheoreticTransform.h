@@ -10,7 +10,7 @@
    \texttt{conv(a, b) = c}, where $c[x] = \sum a[i]b[x-i]$.
    For manual convolution: NTT the inputs, multiply
    pointwise, divide by n, reverse(start+1, end), NTT back.
- * Inputs must be in [0, mod).
+ * Inputs must be in [0, mod). Replaces the \texttt{mod} of ModPow.h.
  * Time: O(N \log N)
  * Status: stress-tested
  */

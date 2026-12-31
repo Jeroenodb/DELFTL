@@ -6,12 +6,12 @@
  * It is recommended to use at least long doubles.
  * Usage:
  *  vvd A = {{1,-1}, {-1,1}, {-1,-2}};
- *  vd b = {1,1,-4}, c = {-1,-1}, x;
+ *  vd b = {1,1,-4}, c = {-1,-1};
  *  ILP ilp(A, b, c);
- *  ilp.solve(x);
+ *  ilp.solve(); // only the optimum is stored, not x
  *  ll ans = llround(ilp.ans);
  * Time: Depends on the problem. Ask Leon for intuition.
- * Status: seems to work?
+ * Status: stress-tested
  */
 
 #pragma once

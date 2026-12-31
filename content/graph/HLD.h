@@ -5,11 +5,13 @@
  * Source: https://codeforces.com/blog/entry/53170, https://github.com/bqi343/USACO/blob/master/Implementations/content/graphs%20(12)/Trees%20(10)/HLD%20(10.3).h
  * Description: Decomposes a tree into vertex disjoint heavy paths and light
  * edges such that the path from any leaf to the root contains at most log(n)
- * light edges. Code does additive modifications and max queries, but can
+ * light edges. Uses the lazy segment tree unchanged: \texttt{modifyPath} sets all
+ * values on a path to val (use \{1,val\} to add instead), queries return the
+ * .sum and .len of a path or subtree. Can
  * support commutative segtree modifications/queries on paths and subtrees.
  * Takes as input the full adjacency list. VALS\_EDGES being true means that
  * values are stored in the edges, as opposed to the nodes. All values
- * initialized to the segtree default. Root must be 0.
+ * start at 0. Root must be 0.
  * Time: O((\log N)^2)
  * Status: stress-tested against old HLD
  */
@@ -20,15 +22,19 @@
 template <bool VALS_EDGES> struct HLD {
 	int N, tim = 0;
 	vector<vi> adj;
-	vi par, siz, depth, rt, pos;
+	vi par, siz, rt, pos;
 	segtree tree;
 	HLD(vector<vi> adj_)
-		: N(sz(adj_)), adj(adj_), par(N, -1), siz(N, 1), depth(N),
-		  rt(N),pos(N),tree(N){ dfsSz(0); dfsHld(0); }
+		: N(sz(adj_)), adj(adj_), par(N, -1), siz(N, 1),
+		  rt(N),pos(N),tree(N){
+		dfsSz(0); dfsHld(0);
+		rep(i,0,N) tree[i].v.len = 1;
+		tree.build();
+	}
 	void dfsSz(int v) {
 		if (par[v] != -1) adj[v].erase(find(all(adj[v]), par[v]));
 		for (int& u : adj[v]) {
-			par[u] = v, depth[u] = depth[v] + 1;
+			par[u] = v;
 			dfsSz(u);
 			siz[v] += siz[u];
 			if (siz[u] > siz[adj[v][0]]) swap(u, adj[v][0]);
@@ -43,10 +49,10 @@ template <bool VALS_EDGES> struct HLD {
 	}
 	template <class B> void process(int u, int v, B op) {
 		for (; rt[u] != rt[v]; v = par[rt[v]]) {
-			if (depth[rt[u]] > depth[rt[v]]) swap(u, v);
+			if (pos[rt[u]] > pos[rt[v]]) swap(u, v);
 			op(pos[rt[v]], pos[v] + 1);
 		}
-		if (depth[u] > depth[v]) swap(u, v);
+		if (pos[u] > pos[v]) swap(u, v);
 		op(pos[u] + VALS_EDGES, pos[v] + 1);
 	}
 	void modifyPath(int u, int v, int val) {

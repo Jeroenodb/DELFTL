@@ -2,8 +2,14 @@
  * Author: Simon Lindholm
  * Date: 2019-12-28
  * License: CC0
- * Description:
+ * Description: Answer tree path queries like MoQueries.h, with the same add, del and calc.
+ * If values are on tree edges, change \texttt{step} to add/remove the edge $(a, c)$ and remove the initial \texttt{add} call (but keep \texttt{in}).
+ * Time: O(N \sqrt Q)
+ * Status: stress-tested
  */
+#pragma once
+
+#include "MoQueries.h"
 
 vi moTree(vector<array<int, 2>> Q, vector<vi>& ed, int root=0){
 	int N = sz(ed), pos[2] = {}, blk = 350; // ~N/sqrt(Q)

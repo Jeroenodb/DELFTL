@@ -1,12 +1,13 @@
 /**
  * Author: Jeroen Op de Beek
- * Date: 2025-26-08
+ * Date: 2025-08-26
  * License: CC0
  * Description: Calculates the intersection of $n$ halfplanes.
- * Can handle collinear halfplanes.
+ * Set PT and G to ll, coordinates up to 1e9. Can handle collinear halfplanes.
+ * Returns \{\} if the intersection has zero area.
  * Bounding box of [-oo,oo] x [-oo,oo] is added to halfplanes.
  * Time: O(n \log n)
- * Status: tested on acmicpc.net
+ * Status: tested on acmicpc.net, stress-tested
  */
 #pragma once
 
@@ -18,52 +19,40 @@ bool polarcomp(const pt& a, const pt& b) {
 struct line {
     pt p; // for line-line intersection, see math chapter.
     ll c; // halfplane: x s.t. in(p,x)<=c
-    line(){}
     line(pt l, pt r) { // halfplane is to the left of segment l->r
         p = (r-l)*pt{0,-1};
-        auto g = gcd(abs(p.X),abs(p.Y));
-        p/=g; // normalize vector for easier parallel plane handling
+        p /= gcd(p.X,p.Y); // normalize vector for easier parallel plane handling
         c = in(l,p);
     }
-    bool same(const line& o) const {
-        return p==o.p; // same angle of the plane
-    }
     bool operator<(const line& o) const {
-        if(same(o)) return c<o.c;
+        if(p==o.p) return c<o.c;
         return polarcomp(p,o.p);
     }
 };
 typedef __int128 bi; // need O(A^4), too big too fit in long long
-bool ok(line d,line e, line f) {
-    bi tmp = (bi)d.p.X*e.p.Y*f.c + (bi)d.p.Y*e.c*f.p.X + (bi)d.c*e.p.X*f.p.Y;
-       tmp-= (bi)d.c*e.p.Y*f.p.X + (bi)d.p.X*e.c*f.p.Y + (bi)d.p.Y*e.p.X*f.c;
-    return tmp>0; // 3x3 determinant of the matrix with each lines' (p.X,p.Y,c) in the rows
-} // for non-strict inequalities, use tmp>=0
+bool ok(line d, line e, line f) { // 3x3 determinant with rows (p.X,p.Y,c)
+    return (bi)d.c*cross(e.p,f.p) + (bi)e.c*cross(f.p,d.p) + (bi)f.c*cross(d.p,e.p) > 0;
+} // for non-strict inequalities, use >=0
 vector<line> halfplaneintersection(vector<line> hp) {
-    pt at = {1e9,1e9}; // bounding box infinity = 1e9
+    pt at(1e9,1e9); // bounding box infinity = 1e9
     rep(i,0,4) {
         pt to = at*pt{0,1};
         hp.push_back(line{at,to});
         at=to;
     }
     sort(all(hp)); // if already sorted, can remove.
-    int b=0,e=0;
-    vector<line> h(sz(hp));
+    deque<line> h;
     for(auto l : hp) {
-        if(e and h[e-1].same(l)) continue;
-        while(e>1 and !ok(h[e-2], h[e-1], l)) e--;
-        h[e++]=l;
+        if(sz(h) and h.back().p==l.p) continue;
+        while(sz(h)>1 and !ok(h.end()[-2], h.back(), l)) h.pop_back();
+        h.push_back(l);
     }
-    while(e-b>2) {
-        if(!ok(h[e-2],h[e-1],h[b]))
-            e--;
-        else if(!ok(h[e-1],h[b],h[b+1]))
-            b++;
+    while(sz(h)>2) {
+        if(!ok(h.end()[-2],h.back(),h[0])) h.pop_back();
+        else if(!ok(h.back(),h[0],h[1])) h.pop_front();
         else break;
     }
-    h = vector(begin(h)+b,begin(h)+e);
-    for(int i=0;i<sz(h);++i) {
+    rep(i,0,sz(h))
         if(cross(h[i].p,h[(i+1)%sz(h)].p)<=0) return {};
-    }
-    return h;
+    return {all(h)};
 }

@@ -11,28 +11,27 @@
  * Status: Stress-tested
  */
 #pragma once
-#include "Point.h"
+#include "GeoBoilerplate.h"
 
-typedef Point<int> P;
-vector<array<int, 3>> manhattanMST(vector<P> ps) {
+vector<array<int, 3>> manhattanMST(vector<pt> ps) {
 	vi id(sz(ps));
 	iota(all(id), 0);
 	vector<array<int, 3>> edges;
 	rep(k,0,4) {
 		sort(all(id), [&](int i, int j) {
-		     return (ps[i]-ps[j]).x < (ps[j]-ps[i]).y;});
-		map<int, int> sweep;
+		     return ps[i].X+ps[i].Y < ps[j].X+ps[j].Y;});
+		map<G, int> sweep;
 		for (int i : id) {
-			for (auto it = sweep.lower_bound(-ps[i].y);
+			for (auto it = sweep.lower_bound(-ps[i].Y);
 				        it != sweep.end(); sweep.erase(it++)) {
 				int j = it->second;
-				P d = ps[i] - ps[j];
-				if (d.y > d.x) break;
-				edges.push_back({d.y + d.x, i, j});
+				pt d = ps[i] - ps[j];
+				if (d.Y > d.X) break;
+				edges.push_back({int(d.Y + d.X), i, j});
 			}
-			sweep[-ps[i].y] = i;
+			sweep[-ps[i].Y] = i;
 		}
-		for (P& p : ps) if (k & 1) p.x = -p.x; else swap(p.x, p.y);
+		for (pt& p : ps) p = k & 1 ? pt(-p.X, p.Y) : pt(p.Y, p.X);
 	}
 	return edges;
 }

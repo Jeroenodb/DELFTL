@@ -1,0 +1,354 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern,microtype}
+\usepackage[hmargin=2cm,vmargin=1.6cm]{geometry}
+\usepackage{booktabs,longtable,array,parskip,xcolor,titlesec,enumitem,fancyvrb}
+\usepackage[hidelinks]{hyperref}
+\definecolor{accent}{HTML}{00677F}
+\titleformat{\section}{\Large\bfseries\color{accent}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{12pt}{4pt}
+\setlist{nosep,leftmargin=1.3em}
+\usepackage{listings}
+\definecolor{del}{HTML}{B42318}\definecolor{add}{HTML}{1A7F37}
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,tabsize=2,showstringspaces=false,
+	breaklines=true,breakindent=2em,frame=leftline,rulecolor=\color{black!25},framesep=8pt,xleftmargin=12pt,
+	aboveskip=4pt,belowskip=4pt,morecomment=[f][\color{del}]-,morecomment=[f][\color{add}]+}
+\titleformat{\subsection}{\large\bfseries\ttfamily\color{accent}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{11pt}{2pt}
+\begin{document}\sloppy
+{\huge\bfseries\color{accent} Reference document: what changed}\\[3pt]
+{\large Segfault go BRRRR \textperiodcentered{} 31 December 2026}
+
+\textbf{Reprint before the next contest.} 26 listings have different code, 11 of them because of bugs. Three of those did not compile at all. Page 3 and further explain the bug fixes, with the changed lines. The document is still 25 pages plus cover.
+
+\section{Finding typos: a hash for every line}
+Every line of code now has a small 2-character hash in front of it: the hash of all code from the start of the listing up to and including that line. \texttt{hash.py} (7 lines, replaces \texttt{hash.sh}) prints your own code in the same format:
+\begin{Verbatim}[fontsize=\small,frame=leftline,rulecolor=\color{accent},framesep=8pt]
+python3 hash.py < a.cpp                      # the whole file
+sed -n '12,53p' a.cpp | python3 hash.py      # only lines 12 to 53
+\end{Verbatim}
+\begin{itemize}
+\item The typo is on the first line whose hash differs from the document. By chance, 1 in 256 wrong lines still matches, but the lines after it will then almost certainly differ.
+\item The last line of output is the 6-character hash from the caption. These are computed as before.
+\item Spaces, line breaks and \texttt{//} comments are ignored. Leave out \texttt{\#include} lines, unless they are visible in the listing.
+\item Check that you typed \texttt{hash.py} itself correctly with \texttt{python3 hash.py < hash.py}, which should end in \texttt{8c87d3}.
+\end{itemize}
+
+\section{VSCode instead of .bashrc}
+\texttt{.bashrc} is replaced by \texttt{tasks.json}: the compiler flags to add after VSCode's \emph{Run and Debug} has created that file. The default is warnings plus \texttt{-D\_GLIBCXX\_DEBUG}. AddressSanitizer is a separate terminal command, for memory bugs in slow code. The flags were tested with \texttt{g++} and \texttt{gdb}, but not by clicking through VSCode, so try them in the practice session.
+
+\section{Changed code}
+Older printouts of these listings are out of date.
+{\small
+\begin{longtable}{@{}l@{\hspace{7pt}}l@{\hspace{6pt}}l@{\hspace{6pt}}l@{\hspace{7pt}}>{\raggedright\arraybackslash}p{7.1cm}@{}}
+\toprule Listing & Old hash & New hash & Lines & What changed\\ \endhead
+\midrule\multicolumn{5}{@{}l}{\textbf{Bug fixes}}\\
+\texttt{ClosestPair} & \texttt{1b9cd4} & \texttt{23a2c2} & 16\,$\to$\,17 & Did not compile; distances were also rounded to integers.\\
+\texttt{HalfplaneIntersection} & \texttt{c10aa6} & \texttt{f05967} & 56\,$\to$\,44 & Did not compile. Now shorter: three \texttt{cross} calls and a \texttt{deque}. Set PT and G to \texttt{ll}.\\
+\texttt{HLD} & \texttt{9f6bef} & \texttt{cfba88} & 46\,$\to$\,50 & Path and subtree sums were always 0. \texttt{modifyPath} sets values, queries return sums. The \texttt{depth} array is gone.\\
+\texttt{PolygonCut} & \texttt{b95d2b} & \texttt{6bdcee} & 12\,$\to$\,12 & Could be far off when an edge lies almost on the cutting line (fixed in KACTL in 2025).\\
+\texttt{HullDiameter} & \texttt{097739} & \texttt{586f46} & 11\,$\to$\,11 & Wrong for non-integer coordinates.\\
+\texttt{PowerseriesInverseFast} & \texttt{20507a} & \texttt{954ce7} & 13\,$\to$\,13 & Did not compile (\texttt{mul} missing), which also broke Log, Exp and PolynomialMod.\\
+\texttt{PowerseriesExp} & \texttt{d27cb1} & \texttt{990e41} & 12\,$\to$\,13 & Out of bounds if the input is shorter than $n$; crashed with \texttt{-D\_GLIBCXX\_DEBUG}.\\
+\texttt{PolyRootsMod} & \texttt{4d1138} & \texttt{e44850} & 66\,$\to$\,64 & Found no roots if the leading coefficient was 0. Also less nested.\\
+\texttt{BumpAllocatorSTL} & \texttt{bb66d4} & \texttt{3f11a8} & 14\,$\to$\,15 & Copying or swapping vectors did not compile in C++20.\\
+\texttt{RungeKutta} & \texttt{c07f01} & \texttt{72bf2b} & 6\,$\to$\,6 & Now accepts lambdas.\\
+\texttt{sphericalDistance} & \texttt{611f07} & \texttt{80b54c} & 8\,$\to$\,8 & Could return NaN for opposite points.\\
+\midrule\multicolumn{5}{@{}l}{\textbf{New version from KACTL}}\\
+\texttt{WeightedMatching} & \texttt{1e0fe9} & \texttt{8f41c7} & 31\,$\to$\,24 & Shorter, supports \texttt{ll}. Call \texttt{weightedMatching(C)} instead of \texttt{hungarian(a)}.\\
+\texttt{MaximumClique} & \texttt{f7c0bc} & \texttt{e1dece} & 49\,$\to$\,32 & Shorter and faster. Call \texttt{maxClique(g)}; there is no struct any more.\\
+\texttt{CirclePolygonIntersection} & \texttt{f30955} & \texttt{c7a9ae} & 17\,$\to$\,17 & Slightly more precise.\\
+\midrule\multicolumn{5}{@{}l}{\textbf{Shorter or simpler, same use}}\\
+\texttt{BlockCutTree} & \texttt{b8b623} & \texttt{9998db} & 36\,$\to$\,24 & No more counting, partitioning and erasing.\\
+\texttt{LinkCutTree} & \texttt{b53f53} & \texttt{b2d61a} & 96\,$\to$\,85 & Three similar blocks became one loop.\\
+\texttt{MinCostMaxFlow} & \texttt{58385b} & \texttt{a16461} & 79\,$\to$\,74 & A bit slower on dense graphs. Normal \texttt{priority\_queue}, no pbds. Call \texttt{maxflow} once per object.\\
+\texttt{MatrixInverse} & \texttt{ebfff6} & \texttt{4bf637} & 35\,$\to$\,30 & No separate backward pass; 10--20\% slower.\\
+\texttt{MatrixInverse-mod} & \texttt{0b7b13} & \texttt{150d39} & 37\,$\to$\,32 & Same change.\\
+\texttt{MinPlusConvolution} & \texttt{df7f06} & \texttt{6c2ae2} & 33\,$\to$\,30 & Fewer long intrinsic names.\\
+\texttt{PowerseriesInverse} & \texttt{5b04b5} & \texttt{a12792} & 12\,$\to$\,13 & Simpler loop.\\
+\texttt{PowerseriesLog} & \texttt{86b64a} & \texttt{3ff060} & 18\,$\to$\,17 & Fewer temporary variables.\\
+\texttt{GeoBoilerplate} & \texttt{9e3ed5} & \texttt{e4e45f} & 18\,$\to$\,18 & Shorter \texttt{ccw} and \texttt{norm}.\\
+\texttt{ManhattanMST} & \texttt{df6f59} & \texttt{69ebc8} & 23\,$\to$\,22 & Uses \texttt{pt} instead of \texttt{Point}.\\
+\texttt{FastDelaunay} & \texttt{eefdf5} & \texttt{334dc8} & 88\,$\to$\,88 & Uses \texttt{pt} instead of \texttt{Point}. Set PT and G to \texttt{ll}.\\
+\texttt{template} & \texttt{038de1} & \texttt{3f75cb} & 17\,$\to$\,15 & Debug print moved out, to the optional \texttt{debug.h}.\\
+\bottomrule
+\end{longtable}}
+
+\textbf{New:} \texttt{hash.py}, \texttt{tasks.json} and \texttt{debug.h} (\texttt{DEB(x)}, optional). \textbf{Removed:} \texttt{hash.sh}, \texttt{.bashrc} and \texttt{Point.h}, which no printed code uses any more.
+
+\section{Changed text}
+\textbf{Wrong formulas corrected:} signs in the characteristic polynomial of a recurrence, the mean of a sum of normal distributions, stationary and limit distribution of Markov chains, sums of powers, and the missing Taylor step in Newton's method. Four number theory sections were printed twice; the copy in the mathematics chapter is gone.
+
+\textbf{Same code, better description, usage or includes:} \texttt{BiconnectedComponents}, \texttt{BranchAndBound}, \texttt{CircleTangents}, \texttt{ConvolutionFFT}, \texttt{ExtremeVertex}, \texttt{Factor}, \texttt{GomoryHu}, \texttt{MoQueries}, \texttt{MoTree}, \texttt{ModSqrt}, \texttt{NumberTheoreticTransform}, \texttt{OnSegment}, \texttt{SIMD}, \texttt{SegmentDistance}, \texttt{SegmentIntersection}, \texttt{lineIntersection}, \texttt{sideOf}, \texttt{stress}.
+
+\section{Tests}
+All 156 tests pass, and every header with runnable code now has one. At the start, 53 of 86 passed; many did not compile, and some tested a pasted copy instead of the real code. \texttt{make test} runs everything, and \texttt{./doc/scripts/run-all.sh graph/HLD} runs a selection. \texttt{make test-compiles} checks that the headers compile.
+
+\section{Not changed}
+\begin{itemize}
+\item \texttt{LazySegmentTree} is as it was, on purpose.
+\item \texttt{GomoryHu}: only the flow values are reliable; removing a tree edge does not always give a minimum cut. This is now documented.
+\item \texttt{NumberTheoreticTransform} defines its own \texttt{mod}, so leave out the one from \texttt{ModPow}. This is now documented.
+\item \texttt{FastInput} overflows an \texttt{int} for values close to $2^{31}$. The result is right in practice, but the sanitizer complains.
+\item \texttt{SIMD}: the example dot product only works if the products are not negative. The listing now says so.
+\item \texttt{ModSqrt}, \texttt{Factor} and the rest of the listings not mentioned here keep the same code. They pass their tests.
+\item Two small KACTL updates were skipped: \texttt{mt19937} instead of \texttt{rand()} in \texttt{GeneralMatching} (no benefit on Linux), and a change in \texttt{NumberTheoreticTransform} that only avoids a compiler warning.
+\end{itemize}
+
+\clearpage\section{The bug fixes in depth}
+Red lines were removed, green lines were added. Changes to comments at the top and to includes are left out. The old code is the last version before these changes.
+\subsection*{ClosestPair}
+\textbf{Problem.} The code kept the best pair with \texttt{min} on a \texttt{pair<ll, pair<pt,pt>{}>}. Comparing two pairs also compares the points, and \texttt{pt} (a \texttt{complex}) has no \texttt{<}, so this never compiled. The distance was also stored as \texttt{ll}. With \texttt{double} coordinates, all distances below 1 would have been rounded to 0.
+
+\textbf{Fix.} Compare only the distances, and store them as \texttt{G}, the type that all geometry code uses for products. It now works for both \texttt{double} and \texttt{ll}.
+\begin{lstlisting}
+ 	sort(all(v), [](pt a, pt b) { return a.Y < b.Y; });
+-	pair<ll, pair<pt, pt>> ret{LLONG_MAX, {pt(), pt()}};
++	pair<G, pair<pt, pt>> ret{numeric_limits<G>::max(), {}};
+ 	int j = 0;
+ 	for (pt p : v) {
+-		pt d{1 + (ll)sqrt(ret.first), 0};
++		pt d(1 + sqrt(ret.first), 0);
+ 		while (v[j].Y <= p.Y - d.X) S.erase(v[j++]);
+...
+ 		for (; lo != hi; ++lo)
+-			ret = min(ret, {norm(*lo - p), {*lo, p}});
++			if (norm(*lo - p) < ret.first)
++				ret = {norm(*lo - p), {*lo, p}};
+ 		S.insert(p);
+\end{lstlisting}
+\subsection*{HalfplaneIntersection}
+\textbf{Problem.} It compiled with neither coordinate type. With \texttt{double}, \texttt{gcd} refuses the input. With \texttt{ll}, \texttt{pt at = \{1e9,1e9\}} is an error, because braces do not allow turning a \texttt{double} into an \texttt{ll}.
+
+\textbf{Fix.} Only the line with \texttt{pt at(1e9,1e9)} is the bug fix; round brackets do allow the conversion. The description now says to set PT and G to \texttt{ll}. The other changes make it 12 lines shorter:
+\begin{itemize}
+\item \texttt{ok} computes the same $3\times3$ determinant, but expanded along the column with the \texttt{c} values. That gives three \texttt{cross} calls instead of six products of three numbers, in which a typo is hard to spot. Each \texttt{cross} is at most $8\cdot10^{18}$ for coordinates up to $10^9$, so it fits in an \texttt{ll}.
+\item A \texttt{deque} replaces the vector with the indices \texttt{b} and \texttt{e}. \texttt{h.end()[-2]} is the second to last element.
+\end{itemize}
+The new version matches an exact brute force on random cases, including parallel, duplicate and empty ones.
+\begin{lstlisting}
+     ll c; // halfplane: x s.t. in(p,x)<=c
+-    line(){}
+     line(pt l, pt r) { // halfplane is to the left of segment l->r
+         p = (r-l)*pt{0,-1};
+-        auto g = gcd(abs(p.X),abs(p.Y));
+-        p/=g; // normalize vector for easier parallel plane handling
++        p /= gcd(p.X,p.Y); // normalize vector for easier parallel plane handling
+         c = in(l,p);
+     }
+-    bool same(const line& o) const {
+-        return p==o.p; // same angle of the plane
+-    }
+     bool operator<(const line& o) const {
+-        if(same(o)) return c<o.c;
++        if(p==o.p) return c<o.c;
+         return polarcomp(p,o.p);
+...
+ typedef __int128 bi; // need O(A^4), too big too fit in long long
+-bool ok(line d,line e, line f) {
+-    bi tmp = (bi)d.p.X*e.p.Y*f.c + (bi)d.p.Y*e.c*f.p.X + (bi)d.c*e.p.X*f.p.Y;
+-       tmp-= (bi)d.c*e.p.Y*f.p.X + (bi)d.p.X*e.c*f.p.Y + (bi)d.p.Y*e.p.X*f.c;
+-    return tmp>0; // 3x3 determinant of the matrix with each lines' (p.X,p.Y,c) in the rows
+-} // for non-strict inequalities, use tmp>=0
++bool ok(line d, line e, line f) { // 3x3 determinant with rows (p.X,p.Y,c)
++    return (bi)d.c*cross(e.p,f.p) + (bi)e.c*cross(f.p,d.p) + (bi)f.c*cross(d.p,e.p) > 0;
++} // for non-strict inequalities, use >=0
+ vector<line> halfplaneintersection(vector<line> hp) {
+-    pt at = {1e9,1e9}; // bounding box infinity = 1e9
++    pt at(1e9,1e9); // bounding box infinity = 1e9
+     rep(i,0,4) {
+...
+     sort(all(hp)); // if already sorted, can remove.
+-    int b=0,e=0;
+-    vector<line> h(sz(hp));
++    deque<line> h;
+     for(auto l : hp) {
+-        if(e and h[e-1].same(l)) continue;
+-        while(e>1 and !ok(h[e-2], h[e-1], l)) e--;
+-        h[e++]=l;
++        if(sz(h) and h.back().p==l.p) continue;
++        while(sz(h)>1 and !ok(h.end()[-2], h.back(), l)) h.pop_back();
++        h.push_back(l);
+     }
+-    while(e-b>2) {
+-        if(!ok(h[e-2],h[e-1],h[b]))
+-            e--;
+-        else if(!ok(h[e-1],h[b],h[b+1]))
+-            b++;
++    while(sz(h)>2) {
++        if(!ok(h.end()[-2],h.back(),h[0])) h.pop_back();
++        else if(!ok(h.back(),h[0],h[1])) h.pop_front();
+         else break;
+     }
+-    h = vector(begin(h)+b,begin(h)+e);
+-    for(int i=0;i<sz(h);++i) {
++    rep(i,0,sz(h))
+         if(cross(h[i].p,h[(i+1)%sz(h)].p)<=0) return {};
+-    }
+-    return h;
++    return {all(h)};
+\end{lstlisting}
+\subsection*{HLD}
+\textbf{Problem.} The lazy segment tree updates a sum with \texttt{sum*a + b*len}, where \texttt{len} is the number of elements below a node. \texttt{HLD} never set \texttt{len} to 1 in the leaves, so it was 0 everywhere and every update added $b\cdot0$. On the path 0--1--2, \texttt{modifyPath(0,2,5)} followed by \texttt{queryPath(0,2).sum} gave 0. It now gives 15.
+
+\textbf{Fix.} The constructor sets \texttt{len} to 1 in the leaves and calls \texttt{build}. The segment tree itself is unchanged.
+
+\textbf{Description.} It promised adding and maximum, but the code sets values and returns sums. The text now says so. To add instead, use \texttt{\{1,val\}} in \texttt{modifyPath}.
+
+\textbf{Also shorter.} \texttt{depth} is gone. \texttt{pos} numbers every vertex after its parent. If two chains differ, the one whose top has the larger \texttt{pos} cannot contain an ancestor of the other chain's top, so that is the one to move up. On the same chain, a smaller \texttt{pos} means higher up.
+\begin{lstlisting}
+ 	vector<vi> adj;
+-	vi par, siz, depth, rt, pos;
++	vi par, siz, rt, pos;
+ 	segtree tree;
+ 	HLD(vector<vi> adj_)
+-		: N(sz(adj_)), adj(adj_), par(N, -1), siz(N, 1), depth(N),
+-		  rt(N),pos(N),tree(N){ dfsSz(0); dfsHld(0); }
++		: N(sz(adj_)), adj(adj_), par(N, -1), siz(N, 1),
++		  rt(N),pos(N),tree(N){
++		dfsSz(0); dfsHld(0);
++		rep(i,0,N) tree[i].v.len = 1;
++		tree.build();
++	}
+ 	void dfsSz(int v) {
+...
+ 		for (int& u : adj[v]) {
+-			par[u] = v, depth[u] = depth[v] + 1;
++			par[u] = v;
+ 			dfsSz(u);
+...
+ 		for (; rt[u] != rt[v]; v = par[rt[v]]) {
+-			if (depth[rt[u]] > depth[rt[v]]) swap(u, v);
++			if (pos[rt[u]] > pos[rt[v]]) swap(u, v);
+ 			op(pos[rt[v]], pos[v] + 1);
+ 		}
+-		if (depth[u] > depth[v]) swap(u, v);
++		if (pos[u] > pos[v]) swap(u, v);
+ 		op(pos[u] + VALS_EDGES, pos[v] + 1);
+\end{lstlisting}
+\subsection*{PolygonCut}
+\textbf{Problem.} If an edge lies on the cutting line, both its endpoints should give \texttt{ccw} 0, but rounding can make one slightly negative. The code then thinks that the edge crosses the line, and intersects two almost parallel lines. That point can be anywhere. Example: cutting the triangle $(0.2,7.7)$, $(9.3,1.1)$, $(5.4,6.5)$ along its first edge, with the line from $(54.8,-31.9)$ to $(-54.4,47.3)$, gave a corner at $(-273.6,174.9)$. In a random test with cuts along an edge, the old code returned 21\,972 points far outside the triangle, and the new code none.
+
+\textbf{Fix.} \texttt{a} and \texttt{b} are proportional to the distances of both endpoints to the line. The crossing point divides the edge in the ratio $a : -b$. As they are on different sides, $a/(a-b)$ is always between 0 and 1, so the new point is always on the edge itself, however inaccurate \texttt{a} and \texttt{b} are. KACTL made the same fix. \texttt{lineIntersection.h} is no longer needed.
+\begin{lstlisting}
+ 		pt cur = poly[i], prev = i ? poly[i-1] : poly.back();
+-		bool side = ccw(s,e, cur) < 0;
+-		if (side != (ccw(s,e, prev) < 0))
+-			res.push_back(lineInter(s, e, cur, prev).second);
+-		if (side)
++		auto a = ccw(s,e, cur), b = ccw(s,e, prev);
++		if ((a < 0) != (b < 0))
++			res.push_back(cur + (prev - cur) * (a / (a - b)));
++		if (a < 0)
+ 			res.push_back(cur);
+\end{lstlisting}
+\subsection*{HullDiameter}
+\textbf{Problem.} The largest squared distance so far was stored as \texttt{ll}, so it was rounded down, and a shorter distance could replace it later. For $(0.5,0.5)$, $(1,0.5)$, $(1,1)$ it returned two points with squared distance 0.25 instead of 0.5. With integer coordinates it was always right.
+
+\textbf{Fix.} Store it as \texttt{G}.
+\begin{lstlisting}
+ 	int n = sz(S), j = n < 2 ? 0 : 1;
+-	pair<ll, array<pt, 2>> res({0, {S[0], S[0]}});
++	pair<G, array<pt, 2>> res({0, {S[0], S[0]}});
+ 	rep(i,0,j)
+\end{lstlisting}
+\subsection*{PowerseriesInverseFast}
+\textbf{Problem.} It used a function \texttt{mul} that only exists in \texttt{PolyRootsMod.h}, which is not included. \texttt{PowerseriesLog}, \texttt{PowerseriesExp} and \texttt{PolynomialMod} use this inverse, so they did not compile either.
+
+\textbf{Fix.} Write the products out. That avoids typing another function, and two functions named \texttt{mul} if you also need \texttt{PolyRootsMod}. The \texttt{+=} became \texttt{=}, because those entries of \texttt{b} are always 0 at that point.
+\begin{lstlisting}
+         vl f = b; ntt(m), ntt(f);
+-        rep(j,0,i) g[-j&(i-1)] = mul(mul(f[j],f[j]),m[j]);
++        rep(j,0,i) g[-j&(i-1)] = f[j]*f[j]%mod*m[j]%mod;
+         ntt(g); ll inv = modpow(mod-i, mod-2);
+-        rep(j,i/4,i/2) (b[j] += mul(g[j],inv)) %= mod;
++        rep(j,i/4,i/2) b[j] = g[j]*inv%mod;
+     }
+\end{lstlisting}
+\subsection*{PowerseriesExp}
+\textbf{Problem.} There were two:
+\begin{itemize}
+\item \texttt{b} only got as many elements as \texttt{a} has, but the loop writes to all indices of \texttt{c}. If \texttt{a} is shorter than $n$, it writes outside the vector: \texttt{polyexp(\{0,1\}, 8)} crashed.
+\item \texttt{a.begin()+i*2} can point far past the end of \texttt{a}, even for correct input. Usually you do not notice, but \texttt{-D\_GLIBCXX\_DEBUG} stops the program.
+\end{itemize}
+\textbf{Fix.} Make \texttt{a} long enough once, at the start. Each round then doubles the number of correct terms with Newton's method: $q \leftarrow q\,(1 + a - \ln q) \bmod x^i$. The constant term of that factor is always 1, as $a_0 = 0$ and $\ln q$ has no constant term. The example now gives $1/i!$ for every term.
+\begin{lstlisting}
+ vl polyexp(vl a, int n){
+-    vl q = {1}, b, c;
+-    for (int i=1; i<2*n; i*=2){
+-        b = vl(a.begin(), min(a.begin()+i*2, a.end()));
+-        b[0] += 1;
+-        c = polylog(q,sz(q));
+-        rep(j,0,sz(c)) b[j] = (mod+b[j]-c[j])%mod;
++    vl q = {1};
++    a.resize(2*n);
++    for (int i=2; i<2*n; i*=2){
++        vl b = polylog(q,i);
++        rep(j,0,i) b[j] = (mod+a[j]-b[j])%mod;
++        b[0] = 1; // b = 1 + a - log(q)
+         q = conv(q,b);
+-        q.resize(min(i*2,n));
++        q.resize(i);
+     }
++    q.resize(n);
+     return q;
+\end{lstlisting}
+\subsection*{PolyRootsMod}
+\textbf{Problem.} Polynomial division multiplies by the inverse of the leading coefficient, and 0 has no inverse. If the highest coefficients were 0, it silently found no roots: \texttt{\{mod-25,0,1,0\}}, which is $x^2-25$, gave nothing instead of 5 and $-5$.
+
+\textbf{Fix.} \texttt{clear(a)} first removes those zeros.
+
+\textbf{Also simpler.} \texttt{rec} does the same with a \texttt{do while}: try random polynomials until one splits \texttt{a}, then continue with both parts. The description now gives the limits $2 < mod < 2^{30}$, as sums of two values must fit in an \texttt{int}.
+\begin{lstlisting}
+ void rec(vi a, vi& b){
+-    if (sz(a) == 2) b.push_back(mul(a[0],modpow(mod-a[1],mod-2)));
+-    else while(true){
+-        vi g = powgcd({rnd(0LL,mod-1),1},mod/2,a);
+-        if (sz(g)>1 and sz(g)<sz(a)){
+-            rec(g, b);
+-            rec(polymod(a,g), b);
+-            return;
+-        }
+-    }
++    if (sz(a) == 2) return b.push_back(mul(a[0],modpow(mod-a[1],mod-2)));
++    vi g;
++    do g = powgcd({rnd<int>(0,mod-1),1},mod/2,a);
++    while (sz(g)<2 or sz(g)==sz(a));
++    rec(g, b);
++    rec(polymod(a,g), b);
+ }
+...
+ vi polyroots(vi a){
++    clear(a);
+     if (sz(a)<2) return {};
+\end{lstlisting}
+\subsection*{BumpAllocatorSTL}
+\textbf{Problem.} When you copy or swap containers, the standard library compares their allocators, and \texttt{small} had no \texttt{==}. With \texttt{vector<int, small<int>{}> a, b}, both \texttt{b = a} and \texttt{swap(a,b)} did not compile. Just creating and filling vectors did work.
+
+\textbf{Fix.} Add \texttt{==}. It always returns true, as all these allocators share one buffer.
+\begin{lstlisting}
+ 	void deallocate(T*, size_t) {}
++	bool operator==(const small&) const { return 1; }
+ };
+\end{lstlisting}
+\subsection*{RungeKutta}
+\textbf{Problem.} The parameter \texttt{T df(double,T)} only accepts a normal function. For a lambda, the compiler cannot work out \texttt{T}, so it did not compile.
+
+\textbf{Fix.} Accept any type \texttt{F} that can be called.
+\begin{lstlisting}
+-template<typename T>
+-T rk4(double t, T x, double dt, T df(double,T)){
++template<class T, class F>
++T rk4(double t, T x, double dt, F df){
+     T k1 = dt*df(t,x), k2 = dt*df(t+dt/2, x+k1/2),
+\end{lstlisting}
+\subsection*{sphericalDistance}
+\textbf{Problem.} For opposite points on the sphere, \texttt{d} should be exactly 2, but rounding can make it slightly larger. \texttt{asin} of a number above 1 is NaN. This happened for 102 of 100\,000 random pairs of opposite points.
+
+\textbf{Fix.} Limit the argument to 1. KACTL still has this bug.
+\begin{lstlisting}
+ 	double d = sqrt(dx*dx + dy*dy + dz*dz);
+-	return radius*2*asin(d/2);
++	return radius*2*asin(min(1., d/2));
+ }
+\end{lstlisting}
+\end{document}

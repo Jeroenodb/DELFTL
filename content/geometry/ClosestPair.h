@@ -15,14 +15,15 @@ pair<pt, pt> closest(vector<pt> v) {
 	assert(sz(v) > 1);
 	set<pt,PtCmp> S;
 	sort(all(v), [](pt a, pt b) { return a.Y < b.Y; });
-	pair<ll, pair<pt, pt>> ret{LLONG_MAX, {pt(), pt()}};
+	pair<G, pair<pt, pt>> ret{numeric_limits<G>::max(), {}};
 	int j = 0;
 	for (pt p : v) {
-		pt d{1 + (ll)sqrt(ret.first), 0};
+		pt d(1 + sqrt(ret.first), 0);
 		while (v[j].Y <= p.Y - d.X) S.erase(v[j++]);
 		auto lo = S.lower_bound(p - d), hi = S.upper_bound(p + d);
 		for (; lo != hi; ++lo)
-			ret = min(ret, {norm(*lo - p), {*lo, p}});
+			if (norm(*lo - p) < ret.first)
+				ret = {norm(*lo - p), {*lo, p}};
 		S.insert(p);
 	}
 	return ret.second;

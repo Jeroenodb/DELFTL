@@ -2,15 +2,13 @@
  * Author: Stanford
  * Date: Unknown
  * Source: Stanford Notebook
- * Description: Min-cost max-flow.
+ * Description: Min-cost max-flow. Call maxflow only once per object.
  *  If costs can be negative, call setpi before maxflow, but note that negative cost cycles are not supported.
  *  To obtain the actual flow, look at positive values only.
  * Status: Tested on kattis:mincostmaxflow, stress-tested against another implementation
  * Time: $O(F E \log(V))$ where F is max flow. $O(VE)$ for setpi.
  */
 #pragma once
-
-// #include <bits/extc++.h> /// include-line, keep-include
 
 const ll INF = numeric_limits<ll>::max() / 4;
 
@@ -38,22 +36,19 @@ struct MCMF {
 		fill(all(dist), INF);
 		dist[s] = 0; ll di;
 
-		__gnu_pbds::priority_queue<pair<ll, int>> q;
-		vector<decltype(q)::point_iterator> its(N);
+		priority_queue<pair<ll, int>> q;
 		q.push({ 0, s });
 
 		while (!q.empty()) {
 			s = q.top().second; q.pop();
+			if (seen[s]) continue;
 			seen[s] = 1; di = dist[s] + pi[s];
 			for (edge& e : ed[s]) if (!seen[e.to]) {
 				ll val = di - pi[e.to] + e.cost;
 				if (e.cap - e.flow > 0 && val < dist[e.to]) {
 					dist[e.to] = val;
 					par[e.to] = &e;
-					if (its[e.to] == q.end())
-						its[e.to] = q.push({ -dist[e.to], e.to });
-					else
-						q.modify(its[e.to], { -dist[e.to], e.to });
+					q.push({ -val, e.to });
 				}
 			}
 		}
