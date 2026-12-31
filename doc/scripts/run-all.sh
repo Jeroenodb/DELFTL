@@ -7,6 +7,7 @@ cd "$(dirname "$0")/../.." || exit 1
 export LC_ALL=C
 export TIMEOUT=${TIMEOUT:-20} CXXFLAGS OUT=build/tests
 rm -rf $OUT; mkdir -p $OUT
+python3 stress-tests/utilities/variants.py || exit 1 # changed listings for some tests
 ulimit -s 524288 2>/dev/null # deep recursion, e.g. the 2sat test
 
 run_one() {

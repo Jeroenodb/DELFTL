@@ -1,5 +1,5 @@
 /**
- * Author: Simon Lindholm. access() fixed by Jeroen Op de Beek (from OCPC), shortened by Claude
+ * Author: Simon Lindholm. access() fixed by Jeroen Op de Beek (from OCPC), shortened by Claude. Immediate reversal as in https://www.cnblogs.com/flashhu/p/8324551.html
  * Date: 2016-07-25
  * Source: https://github.com/ngthanhtrung23/ACM_Notebook_new/blob/master/DataStructure/LinkCutTree.h
  * Description: Represents a forest of unrooted trees. You can add and remove
@@ -11,7 +11,7 @@
  *   \item Change a value: \texttt{v->splay()}, change it, \texttt{v->fix()}.
  *   \item Root of v: \texttt{access(v)->first()}. LCA: the result of \texttt{access(v)} after \texttt{access(u)}.
  *   \item \texttt{link(u,v)} keeps the root of v; \texttt{cut(u,v)} makes u and v roots.
- *   \item In \texttt{fix()}, a child with \texttt{flip} set is still in reversed order.
+ *   \item If the order matters (e.g. hashes), also keep the value of the reversed path in \texttt{fix()}, and swap the two in \texttt{rev()}.
  * \end{shortlist}
  * Time: All operations take amortized O(\log N).
  * Status: stress-tested, including paths, roots and LCA
@@ -27,11 +27,10 @@ struct Node { // Splay tree. Root's pp contains tree's parent.
 		if (c[1]) c[1]->p = this;
 		// (+ update sum of subtree elements etc. if wanted)
 	}
+	void rev() { flip ^= 1; swap(c[0], c[1]); }
 	void pushFlip() {
-		if (!flip) return;
-		flip = 0; swap(c[0], c[1]);
-		if (c[0]) c[0]->flip ^= 1;
-		if (c[1]) c[1]->flip ^= 1;
+		if (flip) for (Node* x : c) if (x) x->rev();
+		flip = 0;
 	}
 	int up() { return p ? p->c[1] == this : -1; }
 	void rot(int i, int b) {
@@ -89,7 +88,7 @@ struct LinkCut {
 	void makeRoot(Node* u) { /// Move u to root of represented tree.
 		access(u);
 		u->splay();
-		u->flip ^= 1; u->pushFlip();
+		u->rev();
 	}
 	Node* access(Node* u) { /// Move u to root aux tree. Return the root of the root aux tree.
 		Node* last = 0;

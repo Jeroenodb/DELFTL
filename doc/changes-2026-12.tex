@@ -62,7 +62,7 @@ Older printouts of these listings are out of date.
 \midrule\multicolumn{5}{@{}l}{\textbf{Rewritten, different use}}\\
 \texttt{BlockCutTree} & \texttt{b8b623} & \texttt{615dee} & 36\,$\to$\,28 & Stands alone, includes all vertices: \texttt{BiconnectedComponents} (32 lines) is no longer printed. Call \texttt{BlockCut bc(n, es)}.\\
 \midrule\multicolumn{5}{@{}l}{\textbf{Shorter or simpler, same use}}\\
-\texttt{LinkCutTree} & \texttt{b53f53} & \texttt{449b27} & 96\,$\to$\,85 & Three similar blocks became one loop. The description says how to do path queries, rerooting and LCA.\\
+\texttt{LinkCutTree} & \texttt{b53f53} & \texttt{3deba3} & 96\,$\to$\,84 & Three similar blocks became one loop, and reversing swaps the children immediately. The description says how to do path queries, rerooting and LCA.\\
 \texttt{MinCostMaxFlow} & \texttt{58385b} & \texttt{a16461} & 79\,$\to$\,74 & A bit slower on dense graphs. Normal \texttt{priority\_queue}, no pbds. Call \texttt{maxflow} once per object.\\
 \texttt{MatrixInverse} & \texttt{ebfff6} & \texttt{4bf637} & 35\,$\to$\,30 & No separate backward pass; 10--20\% slower.\\
 \texttt{MatrixInverse-mod} & \texttt{0b7b13} & \texttt{150d39} & 37\,$\to$\,32 & Same change.\\
@@ -70,6 +70,7 @@ Older printouts of these listings are out of date.
 \texttt{PowerseriesInverse} & \texttt{5b04b5} & \texttt{a12792} & 12\,$\to$\,13 & Simpler loop.\\
 \texttt{PowerseriesLog} & \texttt{86b64a} & \texttt{3ff060} & 18\,$\to$\,17 & Fewer temporary variables.\\
 \texttt{SegmentTree} & \texttt{0f4bdb} & \texttt{84354f} & 19\,$\to$\,20 & \texttt{T}, \texttt{unit} and \texttt{f} are now above the struct, so \texttt{T} can be any type without \texttt{static constexpr}. \texttt{def} is gone.\\
+\texttt{LazySegmentTree} & \texttt{5db0d5} & \texttt{395a19} & 50\,$\to$\,48 & An update changes the value of a node immediately; the tag is only for its children.\\
 \texttt{GeoBoilerplate} & \texttt{9e3ed5} & \texttt{e4e45f} & 18\,$\to$\,18 & Shorter \texttt{ccw} and \texttt{norm}.\\
 \texttt{ManhattanMST} & \texttt{df6f59} & \texttt{69ebc8} & 23\,$\to$\,22 & Uses \texttt{pt} instead of \texttt{Point}.\\
 \texttt{FastDelaunay} & \texttt{eefdf5} & \texttt{334dc8} & 88\,$\to$\,88 & Uses \texttt{pt} instead of \texttt{Point}. Set PT and G to \texttt{ll}.\\
@@ -90,11 +91,10 @@ Older printouts of these listings are out of date.
 \textbf{Same code, better description, usage or includes:} \texttt{BranchAndBound}, \texttt{CircleTangents}, \texttt{ConvolutionFFT}, \texttt{EulerWalk}, \texttt{ExtremeVertex}, \texttt{Factor}, \texttt{GomoryHu}, \texttt{MoQueries}, \texttt{MoTree}, \texttt{NumberTheoreticTransform}, \texttt{OnSegment}, \texttt{SIMD}, \texttt{SegmentDistance}, \texttt{SegmentIntersection}, \texttt{lineIntersection}, \texttt{sideOf}, \texttt{stress}.
 
 \section{Tests}
-All 159 tests pass, and every header with runnable code now has one. At the start, 53 of 86 passed; many did not compile, and some tested a pasted copy instead of the real code. \texttt{make test} runs everything, and \texttt{./doc/scripts/run-all.sh graph/HLD} runs a selection. \texttt{make test-compiles} checks that the headers compile.
+All 162 tests pass, and every header with runnable code now has one. At the start, 53 of 86 passed; many did not compile, and some tested a pasted copy instead of the real code. \texttt{make test} runs everything, and \texttt{./doc/scripts/run-all.sh graph/HLD} runs a selection. \texttt{make test-compiles} checks that the headers compile. Some tests change a listing like you would in a contest, for example to compose functions $ax+b$ modulo a prime, where the order matters. \texttt{stress-tests/utilities/variants.py} makes these variants from the current listings.
 
 \section{Not changed}
 \begin{itemize}
-\item \texttt{LazySegmentTree} is as it was, on purpose.
 \item \texttt{GomoryHu}: only the flow values are reliable; removing a tree edge does not always give a minimum cut. This is now documented.
 \item \texttt{NumberTheoreticTransform} defines its own \texttt{mod}, so leave out the one from \texttt{ModPow}. This is now documented.
 \item \texttt{FastInput} overflows an \texttt{int} for values close to $2^{31}$. The result is right in practice, but the sanitizer complains.
@@ -442,15 +442,27 @@ return !count(all(odd), 1);
 \textbf{Example: \href{https://open.kattis.com/problems/zoomanagement}{World Finals 2022, Zoo Management}.} Animals can only rotate along cycles, so they never cross a bridge. Blocks with more than two vertices are joined through their shared vertices into parts without bridges. If a part is one cycle, only rotations are possible, and \texttt{t[b]} already has the vertices in the order of the cycle. Otherwise only the parity can matter: it does if all animals differ and every block is an odd cycle.
 
 Both solutions pass the samples and gave no wrong answers against brute force on small cases (39\,000 and 100\,000). They were not submitted to a judge.
-\subsection*{LinkCutTree {\normalfont\normalsize\color{black!55}(96 to 85 lines)}}
+\subsection*{LinkCutTree {\normalfont\normalsize\color{black!55}(96 to 84 lines)}}
 \textbf{access.} The old code cut off the right child of \texttt{u} first, and then did nearly the same again for every path above it. The loop now treats all paths equally: splay \texttt{u}, make its right child a separate path, and put the path we came from (\texttt{last}) in its place. In the first round \texttt{last} is 0, which is exactly the special case from before.
 
 \textbf{The old KACTL bug.} KACTL's \texttt{access(u)} never cuts off the part of the path below \texttt{u}. \texttt{link}, \texttt{cut} and \texttt{connected} still work, so KACTL's own test passes, but the splay tree then holds more than the path from the root to \texttt{u}, and path queries are wrong. Our version has had the fix (from OCPC) since August 2025. The new loop keeps it: the first round cuts off that part.
 
 \textbf{Checked.} The test now also compares the exact order of the vertices on paths, the root and the LCA with a simple solution. KACTL's version fails this test; our old and new versions pass. With sums, path updates and an order-dependent hash added, the old and new versions both gave 0 wrong answers in 113\,153 queries. On 200\,000 vertices they are about equally fast.
 
-\textbf{makeRoot.} After \texttt{access} and \texttt{splay}, the tree of \texttt{u} contains precisely the path from the root to \texttt{u}. Making \texttt{u} the root means reversing that path, so one \texttt{flip} is enough. The old code cut the rest of the path off, flipped it and attached it again as a separate path. \texttt{pushFlip} makes sure that you can read the children of \texttt{u} directly.
+\textbf{makeRoot.} After \texttt{access} and \texttt{splay}, the tree of \texttt{u} contains precisely the path from the root to \texttt{u}. Making \texttt{u} the root means reversing that path, so one \texttt{rev} is enough. The old code cut the rest of the path off, flipped it and attached it again as a separate path.
+
+\textbf{Reversing immediately.} \texttt{flip} used to mean that the children of the node still had to be swapped. In \texttt{fix()}, such a child still had its old order, so queries where the order matters went wrong easily. Now \texttt{rev} swaps the children immediately, and \texttt{flip} only means that the children themselves still have to be reversed. \href{https://www.cnblogs.com/flashhu/p/8324551.html}{FlashHu} compares both ways, and recommends this one. If the order matters, keep the values in both directions, and swap them in \texttt{rev}.
 \begin{lstlisting}
++	void rev() { flip ^= 1; swap(c[0], c[1]); }
+ 	void pushFlip() {
+-		if (!flip) return;
+-		flip = 0; swap(c[0], c[1]);
+-		if (c[0]) c[0]->flip ^= 1;
+-		if (c[1]) c[1]->flip ^= 1;
++		if (flip) for (Node* x : c) if (x) x->rev();
++		flip = 0;
+ 	}
+...
  		u->splay();
 -		if(u->c[0]) {
 -			u->c[0]->p = 0;
@@ -459,7 +471,7 @@ Both solutions pass the samples and gave no wrong answers against brute force on
 -			u->c[0] = 0;
 -			u->fix();
 -		}
-+		u->flip ^= 1; u->pushFlip();
++		u->rev();
  	}
  	Node* access(Node* u) { /// Move u to root aux tree. Return the root of the root aux tree.
 -		u->splay();
@@ -485,6 +497,24 @@ Both solutions pass the samples and gave no wrong answers against brute force on
 -		return u;
 +		return last;
  	}
+\end{lstlisting}
+\subsection*{LazySegmentTree {\normalfont\normalsize\color{black!55}(50 to 48 lines)}}
+\textbf{Before.} The tag \texttt{u} of a node still had to be applied to the node itself, so you needed \texttt{getv()} to read a value.
+
+\textbf{Now.} \texttt{apply} changes the value immediately, and \texttt{u} is only for the children. After pushing the nodes above it, \texttt{seg[i].v} is always right, which makes it easier to walk down the tree. The use is the same, and it is about as fast.
+\begin{lstlisting}
+-        V v; U u;
+-        V getv() { return v.upd(u); }
++        V v; U u; // u is already applied to v, but not yet to the children
++        void apply(U x) { v = v.upd(x); u += x; }
+...
+     void push(int i) {
+-        U u = seg[i].u;
+-        seg[i].v = seg[i].v.upd(u);
+-        seg[i*2].u+=u, seg[i*2+1].u+=u;
++        seg[i*2].apply(seg[i].u), seg[i*2+1].apply(seg[i].u);
+         seg[i].u = {};
+     }
 \end{lstlisting}
 \subsection*{MinCostMaxFlow {\normalfont\normalsize\color{black!55}(79 to 74 lines)}}
 \textbf{Before.} Dijkstra used the \texttt{priority\_queue} from pbds, which can change the distance of an element that is already in the queue. That needs an iterator per vertex, a second case, and an extra include.
@@ -710,8 +740,7 @@ Things you might change quickly during a contest, that compile but give wrong an
 \texttt{GlobalMinCut} & \texttt{int} to \texttt{ll} & \texttt{INT\_MIN} is no longer low enough. Change \texttt{INT\_MIN} and \texttt{INT\_MAX} too.\\
 \texttt{SegmentTree} & Walking down from \texttt{s[1]} & Leaves are in the wrong order unless $n$ is a power of 2.\\
 \texttt{LazySegmentTree} & Reading \texttt{seg[i].v} after an update & Old value. Use \texttt{get(i,i+1)}.\\
-\texttt{RMQ} & \texttt{min} to sum & The two ranges overlap, so some elements count twice.\\
-\texttt{OrderStatisticTree} & \texttt{less\_equal} as multiset & \texttt{erase} and \texttt{find} do not find anything. Store pairs (value, id).\\
+\texttt{OrderStatisticTree} & \texttt{less\_equal} as multiset & \texttt{lower\_bound} and \texttt{upper\_bound} are swapped, and \texttt{erase} and \texttt{find} do not find values. Use \texttt{t.erase(t.upper\_bound(x))}.\\
 \texttt{BinaryLifting} & Functional graph, many steps & Steps of $2\cdot$\texttt{sz(P)} and more can be cut off. Make \texttt{d} larger.\\
 \texttt{SuffixArray} & \texttt{vector<int>} with large values & Out of bounds. Values must be in $[1, \texttt{lim})$.\\
 \texttt{ManhattanMST} & Coordinates up to $10^9$ & The distance overflows the \texttt{int} in the result. Use \texttt{ll}.\\

@@ -5,7 +5,7 @@
  * Source: Folklore
  * Description: Range Minimum Queries on an array. Returns
  * min(V[a], V[a + 1], ... V[b - 1]) in constant time.
- * Also works for max or gcd, but not for sums, as the two ranges overlap.
+ * Also works for max or gcd.
  * Usage:
  *  RMQ rmq(values);
  *  rmq.query(inclusive, exclusive);

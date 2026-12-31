@@ -26,8 +26,8 @@ struct segtree {
         V operator+(V o) const { return {sum+o.sum, len+o.len}; } // merge two values
     };
     struct node { 
-        V v; U u;
-        V getv() { return v.upd(u); }
+        V v; U u; // u is already applied to v, but not yet to the children
+        void apply(U x) { v = v.upd(x); u += x; }
     };
     vector<node> seg;
     segtree(){}
@@ -36,15 +36,13 @@ struct segtree {
         seg.assign(ptwo*2,{});
     }
     void push(int i) {
-        U u = seg[i].u;
-        seg[i].v = seg[i].v.upd(u);
-        seg[i*2].u+=u, seg[i*2+1].u+=u;
+        seg[i*2].apply(seg[i].u), seg[i*2+1].apply(seg[i].u);
         seg[i].u = {};
     }
-    void pull(int i) { seg[i].v = seg[i*2].getv() + seg[i*2+1].getv(); }
+    void pull(int i) { seg[i].v = seg[i*2].v + seg[i*2+1].v; }
     void upd(int i, int l, int r, int ql ,int qr, U u) {
         if(qr<=l or r<=ql) return;
-        if(ql<=l and r<=qr) return void(seg[i].u+=u);
+        if(ql<=l and r<=qr) return seg[i].apply(u);
         int mid = (l+r)/2;
         push(i);
         upd(i*2,l,mid,ql,qr,u);
@@ -53,7 +51,7 @@ struct segtree {
     }
     V gt(int i, int l, int r, int ql, int qr) {
         if(qr<=l or r<=ql) return {};
-        if(ql<=l and r<=qr) return seg[i].getv();
+        if(ql<=l and r<=qr) return seg[i].v;
         int mid = (l+r)/2;
         push(i);
         return gt(i*2,l,mid,ql,qr)+gt(i*2+1,mid,r,ql,qr);

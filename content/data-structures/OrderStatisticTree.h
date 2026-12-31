@@ -3,10 +3,11 @@
  * Date: 2016-03-22
  * License: CC0
  * Source: hacKIT, NWERC 2015
- * Description: A set (not multiset!) with support for finding the n'th
+ * Description: A set with support for finding the n'th
  * element, and finding the index of an element.
  * To get a map, change \texttt{null\_type}.
- * For a multiset, store pairs (value, id): \texttt{less\_equal} breaks erase and find.
+ * For a multiset, use \texttt{less\_equal}. Then lower\_bound and upper\_bound are swapped, and erase and find do not work on values:
+ * use \texttt{t.erase(t.upper\_bound(x))}, if x is in the set.
  * Time: O(\log N)
  */
 #pragma once

@@ -6,10 +6,9 @@
 // The nodes of a splay tree from left to right, without changing it
 void inorder(Node* n, bool flip, vector<Node*>& out) {
 	if (!n) return;
-	flip ^= n->flip;
-	inorder(n->c[flip], flip, out);
+	inorder(n->c[flip], flip ^ n->flip, out);
 	out.push_back(n);
-	inorder(n->c[!flip], flip, out);
+	inorder(n->c[!flip], flip ^ n->flip, out);
 }
 
 // Compares with a rooted forest. connected() alone does not notice it if access(v)
