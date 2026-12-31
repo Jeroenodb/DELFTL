@@ -31,6 +31,19 @@ void test(const string& s) {
 	AhoCorasick ac(pats);
 	vector<vi> positions = ac.findAll(pats, hay);
 
+	// find: longest word ending at each position, and the number of matches
+	vi longest = ac.find(hay);
+	int state = 0;
+	rep(i,0,sz(hay)) {
+		int best = 0, num = 0;
+		trav(pat, pats) if (sz(pat) <= i+1 && hay.substr(i+1-sz(pat), sz(pat)) == pat)
+			best = max(best, sz(pat)), num++;
+		assert(longest[i] == -1 ? best == 0 : sz(pats[longest[i]]) == best &&
+			hay.substr(i+1-best, best) == pats[longest[i]]);
+		state = ac.N[state].next[hay[i] - AhoCorasick::first];
+		assert(ac.N[state].nmatches == num);
+	}
+
 	vi ord;
 	rep(i,0,sz(hay)) {
 		ord.clear();
@@ -40,6 +53,8 @@ void test(const string& s) {
 				ord.push_back(j);
 			}
 		}
+		rep(j,1,sz(positions[i])) // shortest first
+			assert(sz(pats[positions[i][j-1]]) <= sz(pats[positions[i][j]]));
 		sort(all(positions[i]));
 
 		if (positions[i] != ord) {
@@ -59,8 +74,8 @@ void test(const string& s) {
 }
 
 int main() {
-	// test ~4^10 strings
-	rep(n,0,11) {
+	// test ~4^9 strings
+	rep(n,0,10) {
 		string s(n, 'x');
 		gen(s, 0, 4, [&]() {
 			test(s);

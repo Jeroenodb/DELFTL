@@ -1,75 +1,52 @@
 #include "../utilities/template.h"
 
 #include "../../content/geometry/DelaunayTriangulation.h"
-#define ll double
 #include "../../content/geometry/ConvexHull.h"
-#undef ll
-#include "../../content/geometry/PolygonArea.h"
-#include "../../content/geometry/circumcircle.h"
 
-typedef Point<double> P;
+typedef Point<ll> P;
+// > 0 iff d is strictly inside the circle through a, b, c (ccw)
+ll inCircle(P a, P b, P c, P d) {
+	a = a-d, b = b-d, c = c-d;
+	return a.dist2()*b.cross(c) + b.dist2()*c.cross(a) + c.dist2()*a.cross(b);
+}
+
 int main() {
-	feenableexcept(29);
-	rep(it,0,100000) {{
+	srand(1);
+	int tested = 0;
+	rep(it,0,30000) {
+		int n = rand()%12 + 1;
 		vector<P> ps;
-		int N = rand() % 20 + 1;
-		rep(i,0,N) {
-			ps.emplace_back(rand() % 100 - 50, rand() % 100 - 50);
+		vector<Point<double>> ps2;
+		vector<pt> ps3;
+		rep(i,0,n) {
+			int x = rand()%100 - 50, y = rand()%100 - 50;
+			ps.emplace_back(x, y), ps2.emplace_back(x, y), ps3.emplace_back(x, y);
 		}
-
-		auto coc = [&](int i, int j, int k, int l) {
-			double a = (ps[i] - ps[j]).dist();
-			double b = (ps[j] - ps[k]).dist();
-			double c = (ps[k] - ps[l]).dist();
-			double d = (ps[l] - ps[i]).dist();
-			double e = (ps[i] - ps[k]).dist();
-			double f = (ps[j] - ps[l]).dist();
-			double q = a*c + b*d - e*f;
-			return abs(q) < 1e-4;
-		};
-
-		rep(i,0,N) rep(j,0,i) rep(k,0,j) {
-			if (ps[i].cross(ps[j], ps[k]) == 0) {  goto fail; }
-		}
-		rep(i,0,N) rep(j,0,i) rep(k,0,j) rep(l,0,k) {
-			if (coc(i,j,k,l) || coc(i,j,l,k) || coc(i,l,j,k) || coc(i,l,k,j)) { goto fail; }
-		}
-
-		auto fail = [&]() {
-			cout << "Points:" << endl;
-			for(auto &p: ps) {
-				cout << p.x << ' ' << p.y << endl;
+		bool bad = false; // collinear or concyclic points are not supported
+		rep(i,0,n) rep(j,0,i) {
+			bad |= ps[i] == ps[j];
+			rep(k,0,j) {
+				bad |= ps[i].cross(ps[j], ps[k]) == 0;
+				rep(l,0,k) bad |= inCircle(ps[i], ps[j], ps[k], ps[l]) == 0;
 			}
+		}
+		if (bad) continue;
+		tested++;
 
-			cout << "Triangles:" << endl;
-			delaunay(ps, [&](int i, int j, int k) {
-				cout << i << ' ' << j << ' ' << k << endl;
-			});
-
-			abort();
-		};
-
-		double sumar = 0;
-		vi used(N);
-		delaunay(ps, [&](int i, int j, int k) {
+		ll area = 0;
+		vi used(n);
+		delaunay(ps2, [&](int i, int j, int k) {
 			used[i] = used[j] = used[k] = 1;
-			double ar = ps[i].cross(ps[j], ps[k]);
-			if (ar < -1e-4) fail();
-			sumar += ar;
-			P c = ccCenter(ps[i], ps[j], ps[k]);
-			double ra = ccRadius(ps[i], ps[j], ps[k]);
-			rep(l,0,N) {
-				if ((ps[l] - c).dist() < ra - 1e-5) fail();
-			}
+			ll ar = ps[i].cross(ps[j], ps[k]);
+			assert(ar > 0);
+			area += ar;
+			for (P p : ps) assert(inCircle(ps[i], ps[j], ps[k], p) <= 0);
 		});
-		if (N >= 3) rep(i,0,N) if (!used[i]) fail();
-
-		vector<P> hull = convexHull(ps);
-		double ar2 = polygonArea2(hull);
-		if (abs(sumar - ar2) > 1e-4) fail();
-
-		continue; }
-fail:;
+		if (n >= 3) assert(count(all(used), 1) == n);
+		auto h = convexHull(ps3);
+		rep(i,0,sz(h)) area -= (ll)cross(h[i], h[(i+1)%sz(h)]);
+		assert(area == 0);
 	}
+	assert(tested > 1000);
 	cout<<"Tests passed!"<<endl;
 }

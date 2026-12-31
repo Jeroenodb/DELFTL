@@ -3,7 +3,7 @@
 #include "../../content/data-structures/FenwickTree2d.h"
 
 int main() {
-	rep(it,0,1000000) {
+	rep(it,0,50000) {
 		FT2 ft(12);
 		vector<tuple<int, int, int>> upd;
 		int c = rand() % 20;

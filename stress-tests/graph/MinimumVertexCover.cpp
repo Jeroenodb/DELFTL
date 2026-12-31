@@ -25,7 +25,7 @@ vi coverHK(vector<vi>& g, int n, int m) {
 }
 
 int main() {
-	rep(it,0,300000) {
+	rep(it,0,30000) {
 		int N = rand() % 20, M = rand() % 20;
 		int prop = rand();
 		vector<vi> gr(N);

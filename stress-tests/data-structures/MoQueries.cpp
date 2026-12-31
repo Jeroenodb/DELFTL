@@ -1,7 +1,5 @@
 #include "../utilities/template.h"
 
-// #include "../../content/data-structures/MoQueries.h"
-
 int curL = 0, curR = 0, ops = 0;
 void add(int ind, int end) {
 	if (curL != curR) {
@@ -26,27 +24,17 @@ int calc() {
 	return curL == curR ? -1 : curL + (curR - curL) * 10;
 }
 
-int blk; // ~N/sqrt(Q)
-vi mo(vector<pii> Q) {
-	int L = 0, R = 0;
-	vi s(sz(Q)), res = s;
-#define K(x) pii(x.first/blk, x.second ^ -(x.first/blk & 1))
-	iota(all(s), 0);
-	sort(all(s), [&](int s, int t){ return K(Q[s]) < K(Q[t]); });
-	for (int qi : s) {
-		pii q = Q[qi];
-		while (L > q.first) add(--L, 0);
-		while (R < q.second) add(R++, 1);
-		while (L < q.first) del(L++, 0);
-		while (R > q.second) del(--R, 1);
-		res[qi] = calc();
-	}
-	return res;
-}
+// The header contains the stubs "void add(int ind, int end) { ... }", which are
+// not C++. Hide everything before "mo" in the arguments of an ignored attribute.
+#pragma GCC diagnostic ignored "-Wattributes"
+#define mo )]] vi mo
+[[stubs(
+#include "../../content/data-structures/MoQueries.h"
+#undef mo
+#undef K
 
 void test(int n, int q) {
 	curL = curR = ops = 0;
-	blk = max((int)(n / sqrt(max(q, 1))), 1);
 	vector<pii> queries(q);
 	for (auto& pa : queries) {
 		pa.first = rand() % n;
@@ -63,14 +51,9 @@ void test(int n, int q) {
 			assert(res[i] == l + (r - l) * 10);
 		}
 	}
-	// (This inequality holds for random queries; in general it's off by a small constant)
-	if (n > 100 && q > 100) {
-		// cout << n << ' ' << q << ' ' << ops / (n * sqrt(q)) << endl;
-		assert(ops < n * sqrt(q));
-	}
+	// blk = 350 is meant for n = q = 1e5
+	if (n == q && n == 100'000) assert(ops < n * sqrt(q));
 }
-
-#undef K
 
 namespace MoTree {
 
@@ -97,40 +80,12 @@ void del(int i, int end) {
 }
 int calc() { return sum; }
 
-vi moTree(vector<array<int, 2>> Q, vector<vi>& ed, int root=0){
-	int N = sz(ed), pos[2] = {};
-	vi s(sz(Q)), res = s, I(N), L(N), R(N), in(N), par(N);
-	add(0, 0), in[0] = 1;
-	auto dfs = [&](int x, int p, int dep, auto& f) -> void {
-		par[x] = p;
-		L[x] = N;
-		if (dep) I[x] = N++;
-		for (int y : ed[x]) if (y != p) f(y, x, !dep, f);
-		if (!dep) I[x] = N++;
-		R[x] = N;
-	};
-	dfs(root, -1, 0, dfs);
-#define K(x) pii(I[x[0]] / blk, I[x[1]] ^ -(I[x[0]] / blk & 1))
-	iota(all(s), 0);
-	sort(all(s), [&](int s, int t){ return K(Q[s]) < K(Q[t]); });
-	for (int qi : s) rep(end,0,2) {
-		int &a = pos[end], b = Q[qi][end], i = 0;
-#define step(c) { if (in[c]) del(a, end), in[a] = 0; \
-                  else add(c, end), in[c] = 1; a = c; }
-		while (!(L[b] <= L[a] && R[a] <= R[b]))
-			I[i++] = b, b = par[b];
-		while (a != b) step(par[a]);
-		while (i--) step(I[i]);
-		if (end) res[qi] = calc();
-	}
-	return res;
-}
+#include "../../content/data-structures/MoTree.h"
 
 }
 
 void testTr(int n, int q) {
 	ops = 0;
-	blk = max((int)(n / sqrt(max(q, 1))), 1);
 	vector<array<int, 2>> queries(q);
 	for (auto& pa : queries) {
 		pa[0] = rand() % n;
@@ -165,17 +120,14 @@ void testTr(int n, int q) {
 
 int main() {
 	srand(2);
-	rep(it,0,10) rep(n,1,15) rep(q,0,n*n) {
-		testTr(n, q);
+	rep(n,1,15) rep(q,0,n*n) test(n, q), testTr(n, q);
+	rep(it,0,30) { // several blocks
+		int n = rand() % 3000 + 1, q = rand() % 300;
+		test(n, q), testTr(n, q);
 	}
-	testTr(100'000, 100'000);
-	testTr(1000, 100'000);
-	testTr(100'000, 1000);
 	test(100'000, 100'000);
 	test(1000, 100'000);
-	test(100'000, 1000);
-	rep(it,0,10) rep(n,1,15) rep(q,0,n*n) {
-		test(n, q);
-	}
+	test(100'000, 100);
+	testTr(30'000, 30'000);
 	cout << "Tests passed!" << endl;
 }

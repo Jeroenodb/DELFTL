@@ -1,38 +1,33 @@
 #!/usr/bin/env bash
-DIR=${1:-.}
+# Compiles and runs stress tests in parallel, from the repository root.
+# Usage: run-all.sh [filter]   e.g. run-all.sh geometry, run-all.sh graph/HLD
+# Environment: TIMEOUT (seconds per test, default 20), JOBS (default half the cores),
+#              CXXFLAGS (extra flags, e.g. "-fsanitize=address,undefined")
+cd "$(dirname "$0")/../.." || exit 1
+export LC_ALL=C
+export TIMEOUT=${TIMEOUT:-20} CXXFLAGS OUT=build/tests
+rm -rf $OUT; mkdir -p $OUT
+ulimit -s 524288 2>/dev/null # deep recursion, e.g. the 2sat test
 
-# use a precompiled header for the template to improve perf
-g++ -Wall -Wfatal-errors -Wconversion -std=c++17 -O2 $DIR/stress-tests/utilities/template.h
-trap "rm -f $DIR/stress-tests/utilities/template.h.gch" EXIT
+run_one() {
+	local name=${1#stress-tests/}; name=${name%.cpp}
+	local base=$OUT/${name//\//_} start=$(date +%s.%N) status=ok
+	if ! g++ -std=c++20 -O2 -Wfatal-errors $CXXFLAGS "$1" -o "$base" 2>"$base.log"; then
+		status=COMPILE-ERROR
+	else
+		timeout "$TIMEOUT" "$base" >"$base.log" 2>&1 </dev/null
+		local code=$?
+		if ((code == 124)); then status=TIMEOUT
+		elif ((code != 0)); then status="FAILED($code)"; fi
+	fi
+	printf '%-16s %5.1fs  %s\n' "$status" "$(echo "$(date +%s.%N) - $start" | bc)" "$name"
+	[[ $status == ok ]] || { tail -n 8 "$base.log" | cut -c-300 | sed 's/^/    /'; touch "$base.failed"; }
+}
+export -f run_one
 
-tests="$(find $DIR/stress-tests -name '*.cpp')"
-declare -i pass=0
-declare -i fail=0
-failTests=""
-ulimit -s 524288 # For 2-sat test
-for test in $tests; do
-    echo "$(basename $test): "
-    start=`date +%s.%N`
-    g++ -Wall -Wfatal-errors -Wconversion -std=c++17 -O2 $test && ./a.out
-    retCode=$?
-    if (($retCode != 0)); then
-        echo "Failed with $retCode"
-        fail+=1
-        failTests="$failTests$test\n"
-    else
-        pass+=1
-    fi
-    end=`date +%s.%N`
-    runtime=$( echo "$end - $start" | bc -l )
-    echo "Took $runtime seconds"
-    rm -f a.out
-    echo
-done
-echo "$pass/$(($pass+$fail)) tests passed"
-if (($fail == 0)); then
-    echo "No tests failed"
-    exit 0
-else
-    echo -e "These tests failed: \n $failTests"
-    exit 1
-fi
+mapfile -t tests < <(find stress-tests -name '*.cpp' -path "*$1*" | sort)
+((${#tests[@]})) || { echo "No tests match '$1'"; exit 1; }
+printf '%s\0' "${tests[@]}" | xargs -0 -P "${JOBS:-$((($(nproc) + 1) / 2))}" -I{} bash -c 'run_one "$1"' _ {}
+failed=$(find $OUT -name '*.failed' | wc -l)
+echo "$((${#tests[@]} - failed))/${#tests[@]} tests passed (logs in $OUT/)"
+((failed == 0))

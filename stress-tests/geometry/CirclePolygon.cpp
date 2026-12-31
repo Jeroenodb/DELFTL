@@ -1,6 +1,8 @@
 #include "../utilities/template.h"
 
 #include "../../content/geometry/CirclePolygonIntersection.h"
+#include "../../content/geometry/Point.h"
+#include "../utilities/randGeo.h"
 #include "../utilities/genPolygon.h"
 
 namespace orig{
@@ -32,38 +34,19 @@ long double circlePoly(P c, long double r, vector<P> poly) {
 }
 }
 
-signed main() {
-    ios::sync_with_stdio(0);
-    cin.tie(0);
-    const int lim=5;
-    for (int i=0;i<100000; i++) {
+int main() {
+	srand(1);
+	rep(it,0,30000) {
+		int lim = rand()%4 + 1;
+		auto poly = genPolygon(randIntPts(10, lim));
+		pt c = randIntPt(lim);
+		double r = rand()%(4*lim) + rand()%2*0.3;
 
-        vector<Point<int>> pts;
-        for (int j=0; j<10; j++) {
-            int x = rand()%lim, y = rand()%lim;
-            pts.push_back(Point<int>(x, y));
-        }
-
-        auto polyInt = genPolygon(pts);
-
-        int cx = rand()%lim, cy = rand()%lim;
-        auto c = P(cx, cy);
-        auto c2 = orig::P(cx, cy);
-        double r= rand()%(2*lim);
-
-        vector<P> poly;
-        vector<orig::P> poly2;
-        for (auto j: polyInt) {
-            poly.push_back(P(j.x, j.y));
-            poly2.push_back(orig::P(j.x, j.y));
-        }
-        auto res1 = circlePoly(c, r, poly);
-        auto res2 = orig::circlePoly(c2, r, poly2);
-
-        if (abs(res1 - res2) > 1e-8) {
-            cout<<abs(res1-res2)<<' '<<res1<<' '<<res2<<endl;
-            assert(false);
-        }
-    }
-    cout<<"Tests passed!"<<endl;
+		vector<orig::P> poly2;
+		for (pt p : poly) poly2.emplace_back(p.X, p.Y);
+		auto res1 = circlePoly(c, r, poly);
+		auto res2 = orig::circlePoly(orig::P(c.X, c.Y), r, poly2);
+		assert(abs(res1 - res2) < 1e-8);
+	}
+	cout<<"Tests passed!"<<endl;
 }

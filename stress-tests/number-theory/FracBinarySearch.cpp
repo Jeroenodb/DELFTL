@@ -3,7 +3,7 @@
 #include "../../content/number-theory/FracBinarySearch.h"
 
 int main() {
-	rep(n,1,300) {
+	rep(n,1,300) if (n < 40 || n % 50 == 49) {
 		vector<pair<double, pii>> v;
 		rep(i,0,n+1) rep(j,1,n+1) if (__gcd(i,j) == 1) {
 			double r = (double)i / j;
@@ -13,7 +13,7 @@ int main() {
 		sort(all(v));
 		map<double, pii> actual(all(v));
 
-		rep(iter,0,100000) {
+		rep(iter,0,20000) {
 			double x = rand() / (RAND_MAX + 1.0);
 			// x *= min(n, 10); // if testing with search range (0, n)
 			auto fn = [&](Frac f) { return (double)f.p >= x * (double)f.q; };

@@ -1,42 +1,29 @@
 #include "../utilities/template.h"
 
 #include "../../content/geometry/ConvexHull.h"
-#include "../utilities/bench.h"
-
-namespace old {
-pair<vi, vi> ulHull(const vector<P>& S) {
-	vi Q(sz(S)), U, L;
-	iota(all(Q), 0);
-	sort(all(Q), [&S](int a, int b){ return S[a] < S[b]; });
-	for(auto &it: Q) {
-#define ADDP(C, cmp) while (sz(C) > 1 && S[C[sz(C)-2]].cross(\
-	S[it], S[C.back()]) cmp 0) C.pop_back(); C.push_back(it);
-		ADDP(U, <=); ADDP(L, >=);
-	}
-	return {U, L};
-}
-
-vi convexHull(const vector<P>& S) {
-	vi u, l; tie(u, l) = ulHull(S);
-	if (sz(S) <= 1) return u;
-	if (S[u[0]] == S[u[1]]) return {0};
-	l.insert(l.end(), u.rbegin()+1, u.rend()-1);
-	return l;
-}
-}
+#include "../utilities/randGeo.h"
 
 int main() {
-    const int SZ = 1e2;
-    rep(t,0,100000) {
-        const int GRID=1e3;
-        vector<P> pts(SZ);
-        rep(i,0,SZ) pts[i] = P(rand()%GRID, rand()%GRID);
-        auto res = convexHull(pts);
-        auto res2 = old::convexHull(pts);
-        assert(sz(res) == sz(res2));
-        rep(i,0,sz(res2)) {
-            assert(pts[res2[i]] == res[i]);
-        }
-    }
-    cout<<"Tests passed!"<<endl;
+	srand(1);
+	assert(convexHull({}).empty());
+	rep(it,0,100000) {
+		auto ps = randIntPts(rand()%12 + 1, rand()%6 + 1);
+		auto h = convexHull(ps);
+		int n = sz(h);
+		set<pt, PtCmp> s(all(ps)), t(all(h));
+		assert(sz(t) == n); // no duplicates
+		for (pt p : h) assert(s.count(p));
+		bool line = true;
+		for (pt p : s) line &= ccw(*s.begin(), *s.rbegin(), p) == 0;
+		if (line) assert(t == (set<pt, PtCmp>{*s.begin(), *s.rbegin()}));
+		else {
+			assert(n >= 3);
+			rep(i,0,n) { // everything is to the left of each side, only the ends touch
+				pt a = h[i], b = h[(i+1)%n];
+				for (pt p : s) assert(ccw(a, b, p) > 0 || (ccw(a, b, p) == 0 && in(a-p, b-p) <= 0));
+				assert(ccw(a, b, h[(i+2)%n]) > 0);
+			}
+		}
+	}
+	cout<<"Tests passed!"<<endl;
 }

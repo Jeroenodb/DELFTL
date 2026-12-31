@@ -40,7 +40,7 @@ int main() {
 	for (int N = 0; N <= 4; N++) {
 		// cout << "N = " << N << endl;
 		vector<vi> mat(N, vi(N)), adj(N);
-		vi compsize(N), seen(N);
+		vi seen(N);
 		int count = 0;
 		rep(bits,0,(1 << (N*N))) {
 			// if (bits % 10000 == 0) cerr << "." << flush;
@@ -57,14 +57,17 @@ int main() {
 				}
 			}
 			vi comp2 = old::scc(adj);
+			vector<vi> comps;
 			scc(adj, [&](vi& v) {
-				compsize[ncomps] = sz(v);
+				assert(sz(comps) == ncomps);
+				comps.push_back(v);
 			});
-			if (comp != comp2) {
-				for(auto &x: comp) cout << x << ' ';
-				cout << endl;
-				for(auto &x: comp2) cout << x << ' ';
-				cout << endl;
+			assert(comp == comp2 && sz(comps) == ncomps);
+			rep(c,0,ncomps) {
+				vi exp;
+				rep(i,0,N) if (comp[i] == c) exp.push_back(i);
+				sort(all(comps[c]));
+				assert(!exp.empty() && comps[c] == exp);
 			}
 			rep(i,0,N) assert(comp[i] >= 0 && comp[i] < ncomps);
 			rep(i,0,N) for(auto &j: adj[i]) assert(comp[j] <= comp[i]);

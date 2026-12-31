@@ -22,5 +22,13 @@ int main() {
 			}
 		}
 	}
+	rep(it,0,100) {
+		ll m = rand() % (ll)1e9 + 2, a = rand() % m, b = 1, x = rand() % 1000 + 1;
+		rep(i,0,x) b = b * a % m;
+		ll res = modLog(a, b, m), c = 1;
+		assert(0 < res && res <= x);
+		rep(i,0,res) c = c * a % m;
+		assert(c == b);
+	}
 	cout<<"Tests passed!"<<endl;
 }

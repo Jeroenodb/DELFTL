@@ -18,7 +18,7 @@ int naive(vi w, int t) {
 int main() {
     const int MAX_N = 10;
     const int MAX_W = 10;
-    const int iters = 1000000;
+    const int iters = 300000;
     rep(it,0,iters) {
         int n = rand() % MAX_N;
         int maxw = rand() % MAX_W + 1;

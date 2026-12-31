@@ -1,37 +1,25 @@
 #include "../utilities/template.h"
 
-const ll mod = 1000000007;
-
 #include "../../content/numerical/FastFourierTransformMod.h"
 
-vl simpleConv(vl a, vl b) {
-	if (a.empty() || b.empty()) return {};
-	int s = sz(a) + sz(b) - 1;
-	vl c(s);
-	rep(i,0,sz(a)) rep(j,0,sz(b))
-		c[i+j] = (c[i+j] + (ll)a[i] * b[j]) % mod;
-	for(auto &x: c) if (x < 0) x += mod;
-	return c;
-}
-
-int ra() {
-	static unsigned X;
-	X *= 123671231;
-	X += 1238713;
-	X ^= 1237618;
-	return (X >> 1);
+mt19937 rng(1);
+template<int M> void test(int n, int m, bool big = false) {
+	vl a(n), b(m), c(n && m ? n + m - 1 : 0);
+	for (ll& x : a) x = big ? M - 1 : rng() % M;
+	for (ll& x : b) x = big ? M - 1 : rng() % M;
+	rep(i,0,n) rep(j,0,m) c[i+j] = (c[i+j] + a[i] * b[j]) % M;
+	assert(convMod<M>(a, b) == c);
 }
 
 int main() {
-	vl a, b;
-	rep(it,0,6000) {
-		a.resize(ra() % 100);
-		b.resize(ra() % 100);
-		for(auto &x: a) x = ra() % mod;
-		for(auto &x: b) x = ra() % mod;
-		auto v1 = simpleConv(a, b);
-		auto v2 = convMod<mod>(a, b);
-		assert(v1 == v2);
+	rep(n,0,40) rep(m,0,40) {
+		test<1000000007>(n, m);
+		test<1000000007>(n, m, true);
+		test<INT_MAX>(n, m);
+		test<1000>(n, m);
+		test<2>(n, m);
 	}
+	test<1000000007>(3000, 3000);
+	test<1000000007>(3000, 3000, true);
 	cout<<"Tests passed!"<<endl;
 }

@@ -75,11 +75,21 @@ void test_n(int n, int num) {
             int oldLca = old_lca.query(a,b);
             assert(oldLca == newLca);
             assert(binLca == newLca);
+            int steps = rand() % (depth[a] + 1), up = a;
+            rep(j,0,steps) up = par[up];
+            assert(jmp(tbl, a, steps) == up);
         }
     }
 }
 
 signed main() {
+    { // single node
+        vector<vi> one(1);
+        vi par(1), depth(1);
+        auto tbl = treeJump(par);
+        assert(LCA(one).lca(0, 0) == 0 && lca(tbl, depth, 0, 0) == 0);
+    }
+    test_n(2, 10);
     test_n(10, 1000);
     test_n(100, 100);
     test_n(1000, 10);

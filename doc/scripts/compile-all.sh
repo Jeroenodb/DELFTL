@@ -1,38 +1,14 @@
 #!/usr/bin/env bash
-DIR=${1:-.}
-
-# use a precompiled header for the template to improve perf
-g++ -Wall -Wextra -Wfatal-errors -Wconversion -std=c++17 -x c++-header $DIR/content/contest/template.cpp
-trap "rm -f $DIR/content/contest/template.cpp.gch" EXIT
-
-SCRIPT_DIR=$DIR/doc/scripts
-tests="$(find $DIR/content -name '*.h' | grep -vFf $SCRIPT_DIR/skip_headers)"
-echo "skipped: "
-find $DIR/content -name '*.h' | grep -Ff $SCRIPT_DIR/skip_headers
-declare -i pass=0
-declare -i fail=0
-failHeaders=""
-for test in $tests; do
-    echo "$(basename $test): "
-    $SCRIPT_DIR/test-compiles.sh $test
-    retCode=$?
-    if (($retCode != 0)); then
-        echo $retCode
-        fail+=1
-        failHeaders="$failHeaders$test\n"
-    else
-        pass+=1
-    fi
-    echo
-done
-echo "$pass/$(($pass+$fail)) tests passed"
-if (($pass == 0)); then
-    echo "No tests found (make sure skip_headers doesn't have whitespace lines)"
-    exit 1
-elif (($fail == 0)); then
-    echo "No tests failed"
-    exit 0
-else
-    echo -e "These tests failed: \n $failHeaders"
-    exit 1
-fi
+# Checks that every header compiles when pasted below the contest template.
+# Skips skip_headers: snippets, and headers that need another PT, G or mod.
+# Usage: compile-all.sh [filter]
+cd "$(dirname "$0")/../.." || exit 1
+check() {
+	printf '#include "content/contest/template.h"\n#include "%s"\n' "$1" |
+		g++ -std=c++20 -I. -fsyntax-only -Wfatal-errors -x c++ - 2>&1 |
+		grep -m1 'error' && { echo "FAILED $1"; exit 1; }
+	exit 0
+}
+export -f check
+find content -name '*.h' -path "*$1*" | grep -vFf doc/scripts/skip_headers | sort |
+	xargs -P "${JOBS:-$((($(nproc) + 1) / 2))}" -I{} bash -c 'check "$1"' _ {} && echo "All headers compile"

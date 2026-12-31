@@ -51,22 +51,6 @@ bool hasEulerWalk(vector<vector<pii>>& ed, int start, bool undir, bool cycle) {
 	return comp <= 1;
 }
 
-vi eulerCycle(vector<vector<pii>>& gr, int nedges, int src=0) {
-	int n = sz(gr);
-	vi D(n), its(n), eu(nedges), ret, s = {src};
-	// D[src]++; // to allow Euler paths, not just cycles
-	while (!s.empty()) {
-		int x = s.back(), y, e, &it = its[x], end = sz(gr[x]);
-		if (it == end){ ret.push_back(x); s.pop_back(); continue; }
-		tie(y, e) = gr[x][it++];
-		if (!eu[e]) {
-			D[x]--, D[y]++;
-			eu[e] = 1; s.push_back(y);
-		}}
-	for(auto &x: D) if (x < 0 || sz(ret) != nedges+1) return {};
-	return {ret.rbegin(), ret.rend()};
-}
-
 int main() {
 	rep(cycle,0,2) rep(undir,0,2) {
 		rep(it,0,10000) {
@@ -88,25 +72,16 @@ int main() {
 				theEdges.emplace_back(a, b);
 			}
 
-			vi res = cycle ? eulerCycle(ed, m, start) : eulerWalk(ed, m, start);
-			if (0) {
-				cout << n << ' ' << m << ' ' << start << ' ' << undir << ' ' << cycle << endl;
-				rep(i,0,n) {
-					for(auto &x: ed[i]) cout << x.first << ' ';
-					cout << endl;
-				}
-				cout << "returned" << endl;
-				for(auto &x: res) cout << x << ' ';
-				cout << endl;
-				cout << "of length " << sz(res) << endl;
-			}
-
+			vi res = eulerWalk(ed, m, start);
+			// A walk from start is a cycle whenever a cycle exists
+			if (cycle && !res.empty() && res.back() != start) res.clear();
 			if (res.empty()) {
 				assert(!hasEulerWalk(ed, start, undir, cycle));
 			} else {
 				assert(hasEulerWalk(ed, start, undir, cycle));
 
 				assert(res[0] == start);
+				assert(sz(res) == m + 1);
 				if (cycle) assert(res.back() == start);
 				int cur = start;
 				vi seenEdge(m);

@@ -1,6 +1,8 @@
 #include "../utilities/template.h"
 
 #include "../../content/geometry/SegmentIntersection.h"
+#include "../../content/geometry/Point.h"
+#include "../utilities/randGeo.h"
 
 namespace oldImpl {
 template<class P>
@@ -32,29 +34,18 @@ int segmentIntersection(const P& s1, const P& e1,
 }
 }
 typedef Point<double> P;
-bool eq(P a, P b) {
-    return (a-b).dist()<1e-8;
-}
+P conv(pt p) { return P(p.X, p.Y); }
 int main() {
-    rep(t,0,1000000) {
-        const int GRID=6;
-        P a(rand()%GRID, rand()%GRID), b(rand()%GRID, rand()%GRID), c(rand()%GRID, rand()%GRID), d(rand()%GRID, rand()%GRID);
-        P tmp1, tmp2;
-        auto res = oldImpl::segmentIntersection(a,b,c,d, tmp1, tmp2);
-        auto res2 = segInter(a,b,c,d);
-        if (res != sz(res2)) {
-            cout<<a<<' '<<b<<' '<<c<<' '<<d<<endl;
-            cout<<"old: "<<res<<" new: "<<sz(res2)<<endl;
-        }
-        assert(res==sz(res2));
-        if (res==1) {
-            assert(eq(*res2.begin(), tmp1));
-        } else if (res==2) {
-            vector<P> a(res2.begin(), res2.end());
-            vector<P> b({tmp1, tmp2});
-            sort(all(b));
-            assert(eq(a[0], b[0]) && eq(a[1],b[1]));
-        }
-    }
-    cout<<"Tests passed!"<<endl;
+	srand(1);
+	rep(t,0,500000) {
+		pt a = randIntPt(3), b = randIntPt(3), c = randIntPt(3), d = randIntPt(3);
+		P r[2];
+		int n = oldImpl::segmentIntersection(conv(a), conv(b), conv(c), conv(d), r[0], r[1]);
+		auto res = segInter(a, b, c, d);
+		assert(n == sz(res));
+		sort(r, r+n);
+		if (n == 2) assert(comp(res[0], res[1]));
+		rep(i,0,n) assert((conv(res[i]) - r[i]).dist() < 1e-8);
+	}
+	cout<<"Tests passed!"<<endl;
 }

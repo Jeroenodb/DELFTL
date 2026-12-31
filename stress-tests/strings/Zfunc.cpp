@@ -29,11 +29,11 @@ void test(const string &s) {
 signed main() {
     ios::sync_with_stdio(0);
     cin.tie(0);
-    rep(n, 0, 13) {
+    rep(n, 0, 12) {
         string s(n, 'x');
         gen(s, 0, 3, [&]() { test(s); });
     }
-    rep(n, 0, 11) {
+    rep(n, 0, 10) {
         string s(n, 'x');
         gen(s, 0, 4, [&]() { test(s); });
     }

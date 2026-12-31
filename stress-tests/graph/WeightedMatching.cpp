@@ -3,7 +3,6 @@
 #include "../utilities/random.h"
 
 #include "../../content/graph/WeightedMatching.h"
-#include <bits/extc++.h> /// include-line, keep-include
 #include "../../content/graph/MinCostMaxFlow.h"
 
 void test(int N, int mxCost, int iters) {
@@ -29,7 +28,7 @@ void test(int N, int mxCost, int iters) {
         }
         mcmf.setpi(s);
         auto maxflow = mcmf.maxflow(s, t);
-        auto matching = hungarian(cost);
+        auto matching = weightedMatching(cost);
         assert(maxflow.first == n);
         assert(maxflow.second == matching.first);
         int matchSum = 0;
@@ -40,13 +39,14 @@ void test(int N, int mxCost, int iters) {
             used.insert(matching.second[i]);
         }
         assert(matchSum == matching.first);
-        return;
     }
 }
 signed main() {
-    test(25, 5, 1000);
-    test(100, 1000, 100);
-    test(100, 1, 50);
+	vector<vector<ll>> big(3, vector<ll>(3, 1e9)); // does not fit in int
+	assert(weightedMatching(big).first == ll(3e9));
+    test(25, 5, 300);
+    test(60, 1000, 30);
+    test(60, 1, 20);
     test(5, 5, 10000);
     cout << "Tests passed!" << endl;
 }

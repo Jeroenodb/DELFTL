@@ -1,8 +1,14 @@
 #pragma once
 
-#include "../../content/geometry/Point.h"
+#include "../../content/geometry/GeoBoilerplate.h"
 
-template <class T=double>
-Point<T> randIntPt(int lim) {
-    return Point<T>(rand()%(lim*2) - lim, rand()%(lim*2)-lim);
+// Random integer point in [-lim, lim)^2
+pt randIntPt(int lim) {
+	PT x = rand() % (lim * 2) - lim, y = rand() % (lim * 2) - lim;
+	return {x, y};
+}
+vector<pt> randIntPts(int n, int lim) {
+	vector<pt> r(n);
+	for (pt& p : r) p = randIntPt(lim);
+	return r;
 }

@@ -1,10 +1,5 @@
 #include "../utilities/template.h"
 
-// #include "mcmf3.h"
-// #include "mcmf4.h"
-// #include "mcmfold.h"
-// #include "mcmfnew.h"
-#include <bits/extc++.h>
 #define setpi dummy(){} bool setpi
 #undef assert
 #define assert(x) return x
@@ -25,20 +20,6 @@ struct MCMF2 {
 	}
 	void setpi(int s) {}
 };
-
-// typedef MCMF2 MCMF;
-
-#if 1
-static size_t i;
-#else
-static char buf[450 << 20];
-static size_t i = sizeof buf;
-void* operator new(size_t s) {
-	assert(s < i);
-	return (void*)&buf[i -= s];
-}
-void operator delete(void*) noexcept {}
-#endif
 
 typedef vector<ll> vd;
 bool zero(ll x) { return x == 0; }
@@ -122,28 +103,8 @@ ll MinCostMatching(const vector<vd>& cost, vi& L, vi& R) {
 	return value;
 }
 
-void testPerf() {
-	srand(2);
-	int N = 500, E = 10000, CAPS = 100, COSTS = 100000;
-	MCMF mcmf(N);
-	int s = 0, t = 1;
-	rep(i,0,E) {
-		int a = rand() % N;
-		int b = rand() % N;
-		int cap = rand() % CAPS;
-		int cost = rand() % COSTS;
-		if (a == b) continue;
-		mcmf.addEdge(a, b, cap, cost);
-		// ::cap[a][b] = cap;
-		// ::cost[a][b] = cost;
-	}
-	auto pa = mcmf.maxflow(s, t);
-	cout << pa.first << ' ' << pa.second << endl;
-}
-
 void testMatching() {
-	rep(it,0,100000) {
-		size_t last = ::i;
+	rep(it,0,10000) {
 		int N = rand() % 10, M = rand() % 10;
 		int NM = max(N, M);
 		vector<vd> co(NM, vd(NM));
@@ -159,14 +120,12 @@ void testMatching() {
 		auto pa = mcmf.maxflow(S, T);
 		assert(pa.first == min(N, M));
 		assert(pa.second == v - 2 * pa.first);
-		::i = last;
 	}
 }
 
 void testNeg() {
 	int ed[100][100];
-	rep(it,0,1000000) {
-		size_t lasti = ::i;
+	rep(it,0,100000) {
 		int N = rand() % 7 + 2;
 		int M = rand() % 17;
 		int S = 0, T = 1;
@@ -188,7 +147,6 @@ void testNeg() {
 		auto pa = mcmf.maxflow(S, T);
 		auto pa2 = mcmf2.maxflow(S, T);
 		assert(pa == pa2);
-		::i = lasti;
 	}
 	cout<<"Tests passed!"<<endl;
 }

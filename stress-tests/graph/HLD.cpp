@@ -1,143 +1,59 @@
 #include "../utilities/template.h"
-#include "../utilities/genTree.h"
 
 #include "../../content/graph/HLD.h"
 
-namespace old {
-#include "oldHLD.h"
-}
-struct bruteforce { // values in nodes
-    vector<vector<int>> tree;
-    vector<int> vals;
-    vector<int> pars;
-    int unit = -1e9;
-    int f(int a, int b) { return max(a, b); }
-    void root(int cur, int p = -1) {
-        pars[cur] = p;
-        for (auto i: tree[cur]) {
-            if (i != p) root(i, cur);
-        }
-    }
-    bruteforce(vector<vector<int>> _tree): tree(_tree), vals(sz(tree)), pars(sz(tree)) {
-        root(0);
-    }
-    bool dfsModify(int cur, int target, int val, int p=-1) {
-        if (cur == target) {
-            vals[cur] += val;
-            return true;
-        }
-        bool alongPath = false;
-        for (auto i: tree[cur]) {
-            if (i == p) continue;
-            alongPath |= dfsModify(i, target, val, cur);
-        }
-        if (alongPath) vals[cur] += val;
-        return alongPath;
-    }
-    void modifyPath(int a, int b, int val) {
-        dfsModify(a, b, val);
-    }
+// Tests the decomposition through process(), with range add and range sum. The
+// leaves are initialized by hand, as LazySegmentTree.h prescribes. HLD-default
+// tests the documented behaviour of modifyPath/queryPath without any setup.
+template<bool EDGES> void test(int n, int queries) {
+	vi par(n, -1), dep(n), perm(n);
+	vector<vi> adj(n), ch(n);
+	int chain = rand() % 3;
+	iota(all(perm), 0);
+	rep(i,1,n) swap(perm[i], perm[1 + rand() % i]); // root stays 0
+	rep(i,1,n) {
+		int p = perm[chain == 0 ? rand() % i : max(0, i - 1 - rand() % (chain*2))];
+		int v = perm[i];
+		par[v] = p, dep[v] = dep[p] + 1;
+		adj[v].push_back(p), adj[p].push_back(v), ch[p].push_back(v);
+	}
+	rep(i,0,n) rep(j,1,sz(adj[i])) swap(adj[i][j], adj[i][rand() % (j+1)]);
 
-    int dfsQuery(int cur, int target, int p = -1) {
-        if (cur == target) {
-            return vals[cur];
-        }
-        int res = unit;
-        for (auto i: tree[cur]) {
-            if (i == p) continue;
-            res = f(res, dfsQuery(i, target, cur));
-        }
-        if (res != unit) {
-            return f(res, vals[cur]);
-        }
-        return res;
-    }
-    int queryPath(int a, int b) {
-        return dfsQuery(a, b);
-    }
-    int dfsSubtree(int cur, int p) {
-        int res = vals[cur];
-        for (auto i: tree[cur]) {
-            if (i != p)
-                res = f(res, dfsSubtree(i, cur));
-        }
-        return res;
-    }
-    int querySubtree(int a) {
-        return dfsSubtree(a, pars[a]);
-    }
-};
+	HLD<EDGES> hld(adj);
+	assert(hld.par == par);
+	vector<ll> val(n); // for edges: value of the edge to the parent
+	auto path = [&](int a, int b) {
+		vi r;
+		while (a != b) {
+			if (dep[a] < dep[b]) swap(a, b);
+			r.push_back(a), a = par[a];
+		}
+		if (!EDGES) r.push_back(a);
+		return r;
+	};
+	rep(it,0,queries) {
+		int a = rand() % n, b = rand() % n, x = rand() % 100 - 50, segs = 0;
+		if (rand() % 2) {
+			hld.process(a, b, [&](int l, int r) { hld.tree.update(l, r, {1, x}); segs++; });
+			for (int v : path(a, b)) val[v] += x;
+			assert(segs <= 2*__lg(n) + 2);
+		}
+		ll sum = 0;
+		vi p = path(a, b);
+		for (int v : p) sum += val[v];
+		auto res = hld.queryPath(a, b);
+		assert(res.sum == sum && res.len == sz(p));
 
-void testAgainstOld(int n, int iters, int queries) {
-    for (int trees = 0; trees < iters; trees++) {
-        auto graph = genRandomTree(n);
-        vector<vector<int>> tree1(n);
-        vector<vector<pair<int, int>>> tree2(n);
-        for (auto i : graph) {
-            tree1[i.first].push_back(i.second);
-            tree1[i.second].push_back(i.first);
-        }
-        for (int i = 0; i < sz(tree1); i++) {
-            for (auto j : tree1[i]) {
-                tree2[i].push_back({j, 0});
-            }
-        }
-        HLD<false> hld(tree1);
-        old::HLD hld2(tree2);
-        hld.tree->set(0, n, 0);
-        for (int itr = 0; itr < queries; itr++) {
-            if (rand() % 2) {
-                int node = rand() % n;
-                int val = rand() % 10;
-                hld2.update(node, val);
-                hld.modifyPath(node, node, val - hld.queryPath(node, node));
-            } else {
-                int a = rand() % n;
-                int b = rand() % n;
-                assert(hld.queryPath(a, b) == hld2.query2(a, b).first);
-            }
-        }
-    }
+		vi sub = {a};
+		sum = EDGES ? 0 : val[a];
+		rep(i,0,sz(sub)) for (int y : ch[sub[i]]) sub.push_back(y), sum += val[y];
+		res = hld.querySubtree(a);
+		assert(res.sum == sum && res.len == sz(sub) - EDGES);
+	}
 }
-void testAgainstBrute(int n, int iters, int queries) {
-    for (int trees = 0; trees < iters; trees++) {
-        auto graph = genRandomTree(n);
-        vector<vector<int>> tree1(n);
-        for (auto i : graph) {
-            tree1[i.first].push_back(i.second);
-            tree1[i.second].push_back(i.first);
-        }
-        HLD<false> hld(tree1);
-        bruteforce hld2(tree1);
-        hld.tree->set(0, n, 0);
-        for (int itr = 0; itr < queries; itr++) {
-            int rng = rand() % 3;
-            if (rng == 0) {
-                int a = rand() % n;
-                int b = rand() % n;
-                int val = rand() % 10;
-                hld.modifyPath(a, b, val);
-                hld2.modifyPath(a, b, val);
-            } else if (rng == 1){
-                int a = rand() % n;
-                int b = rand() % n;
-                hld.queryPath(a, b);
-                hld2.queryPath(a, b);
-                assert(hld.queryPath(a, b) == hld2.queryPath(a, b));
-            } else if (rng == 2) {
-                int a = rand() % n;
-                assert(hld.querySubtree(a) == hld2.querySubtree(a));
-            }
-        }
-    }
 
-}
 int main() {
-    srand(2);
-    testAgainstBrute(5, 1000, 10000);
-    testAgainstBrute(1000, 100, 100);
-    testAgainstOld(5, 1000, 100);
-    testAgainstOld(10000, 100, 1000);
-    cout<<"Tests passed!"<<endl;
-    return 0;
+	rep(it,0,3000) test<false>(rand() % 12 + 1, 30), test<true>(rand() % 12 + 1, 30);
+	rep(it,0,20) test<false>(1000, 100), test<true>(1000, 100);
+	cout<<"Tests passed!"<<endl;
 }

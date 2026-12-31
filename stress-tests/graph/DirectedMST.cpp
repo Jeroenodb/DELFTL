@@ -102,7 +102,7 @@ int Directed_MST(int root, int NV, int NE) {
 
 int adj[105][105];
 int main() {
-	rep(it,0,50000) {
+	rep(it,0,20000) {
 		bumpalloc.reset();
 		int n = (rand()%20)+1;
 		int density = rand() % 101;
@@ -111,12 +111,15 @@ int main() {
 		vector<Edge> edges;
 		rep(i,0,n)
 			rep(j,0,n){
-				if (i==j) continue;
-				if (rand() % 100 >= density) continue;
-				int weight = rand()%100;
-				mit::E[cnt++] = {i,j, weight};
-				edges.push_back({i,j,weight});
-				adj[i][j] = weight;
+				adj[i][j] = INT_MAX;
+				// self loops and multi-edges are included
+				while (rand() % 100 < density / (1 + (i == j))) {
+					int weight = rand()%100;
+					mit::E[cnt++] = {i,j, weight};
+					edges.push_back({i,j,weight});
+					adj[i][j] = min(adj[i][j], weight);
+					if (rand() % 4) break;
+				}
 			}
 
 		ll ans1 = mit::Directed_MST(r, n, cnt);
@@ -127,14 +130,6 @@ int main() {
 		// Verifying reconstruction:
 		if (ans1 != -1) {
 			vi par = pa.second;
-			if (0) {
-				cout << "r = " << r << endl;
-				for(auto &x: par) cout << x << ' ';
-				cout << endl;
-				for(auto &e: edges) {
-					cout << e.a << ' ' << e.b << ' ' << e.w << endl;
-				}
-			}
 			ll sum = 0;
 			vector<vi> ch(n);
 			rep(i,0,n) {

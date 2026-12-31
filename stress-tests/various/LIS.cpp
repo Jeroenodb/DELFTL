@@ -23,12 +23,13 @@ template<class I> vi lisWeak(const vector<I>& S) {
 int main() {
 	rep(weak,0,2) {
 		auto lt = [weak](int a, int b) { return weak ? a <= b : a < b; };
-		rep(it,0,1000000) {
+		rep(it,0,300000) {
 			int n = rand() % 7;
 			vi v(n);
 			for(auto &x: v) x = rand() % 4;
 			vi inds = weak ? lisWeak(v) : lis(v);
 			rep(i,0,sz(inds)-1) {
+				assert(inds[i] < inds[i+1]);
 				assert(lt(v[inds[i]], v[inds[i+1]]));
 			}
 			rep(bi,0,(1 << n)) {

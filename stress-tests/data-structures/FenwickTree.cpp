@@ -12,6 +12,7 @@ int main() {
 			fw.update(i, v);
 			t[i] += v;
 		}
+		rep(i,0,N+1) assert(fw.query(i) == accumulate(t.begin(), t.begin() + i, 0));
 		int q = rand() % 20;
 		int ind = fw.lower_bound(q);
 		int res = -1, sum = 0;

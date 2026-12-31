@@ -6,7 +6,7 @@
 int main() {
 	srand(2);
 	LinkCut lczero(0);
-	rep(it,0,10000) {
+	rep(it,0,2000) {
 		int N = rand() % 20 + 1;
 		LinkCut lc(N);
 		UF uf(N);

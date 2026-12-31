@@ -1,33 +1,15 @@
 #include "../utilities/template.h"
 #include <unistd.h>
 
-// Same as FastInput.h but within a struct, to be able to reset bc/be from outside.
-struct GC {
-	char buf[1 << 16];
-	size_t bc = 0, be = 0;
-	char operator()() {
-		if (bc >= be) {
-			buf[0] = 0, bc = 0;
-			be = fread(buf, 1, sizeof(buf), stdin);
-		}
-		return buf[bc++]; // returns 0 on EOF
-	}
-} gc;
-int readInt() {
-	int a, c;
-	while ((a = gc()) < 40);
-	if (a == '-') return -readInt();
-	while ((c = gc()) >= 48) a = a * 10 + c - 480;
-	return a - 48;
-}
+#include "../../content/various/FastInput.h"
 
-constexpr int BUF_SIZE = sizeof(gc.buf);
+const int BUF_SIZE = 1 << 16; // as in gc()
 
 string tempdirname;
 string tempfilename;
 
 void test(const string& s, vi ints = {}) {
-	gc.bc = gc.be = 0;
+	// gc() has to be at EOF here, then it refills its buffer from the new file
 	ofstream fout(tempfilename);
 	fout << s;
 	fout.close();
@@ -48,6 +30,7 @@ void test(const string& s, vi ints = {}) {
 			}
 			assert(x == y);
 		}
+		rep(i,0,100) gc(); // skip to EOF for the next test
 	}
 }
 
@@ -83,6 +66,11 @@ int main() {
 	test("1 -2 ", {1, -2});
 	test("  -34   56   ", {-34, 56});
 	test(" \t\r\n5 -2 ", {5});
+	test("0 -0 2147483647 -2147483647", {0, 0, INT_MAX, -INT_MAX});
+	s = "";
+	vi ints; // numbers crossing the buffer boundary
+	rep(i,0,30000) ints.push_back(rand() * (i % 2 ? 1 : -1)), s += to_string(ints.back()) + (i % 3 ? " " : "\n");
+	test(s, ints);
 
 	unlink(tempfilename.c_str());
 	rmdir(tempdirname.c_str());

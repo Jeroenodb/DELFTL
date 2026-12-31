@@ -63,7 +63,7 @@ void compare2() {
 int main() {
 	compare(); compare2();
 	assert(modsum((ll)1e18, 1, 2, 3) == (ll)1e18);
-	rep(i,0,50) {
+	rep(i,0,50) { // roughly m/2 on average
 		ll t = (ll)rand() << 3;
 		ll c = (ll)rand() << 2;
 		ll k = (ll)rand() << 2;

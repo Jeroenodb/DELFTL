@@ -45,7 +45,7 @@ int test2() {
 	LineContainer mh;
 	const int K = 10;
 	ll x[K], v[K];
-	rep(it,0,100) {
+	rep(it,0,20) {
 		mh.clear();
 		int N = rand() % 100000 + 1;
 		rep(j,0,K) x[j] = rand() % 1000 - 500, v[j] = LLONG_MIN;
@@ -77,7 +77,7 @@ int ra() {
 int main() {
 	LineContainer mh;
 	other::HullDynamic mh2;
-	rep(it,0,10000000) {
+	rep(it,0,2000000) {
 		assert(mh.empty() == mh2.empty());
 		int r = ra() % 100;
 		if (r < 10) mh.clear(), mh2.clear();

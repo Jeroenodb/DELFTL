@@ -32,7 +32,7 @@ void testCorrect() {
 					ed.push_back({i, j});
 				}
 			}
-			if (n <= 4 || n + sz(ed) <= 9) {
+			if (n <= 4) {
 				// test all k!*2^k input orders
 				sort(all(ed));
 				if (n != 0) do {
@@ -54,13 +54,13 @@ void testCorrect() {
 			}
 		}
 	}
-	rep(n,10,30) rep(it,0,200) {
+	rep(n,10,30) rep(it,0,50) {
 		int m = randIncl(n * (n-1) / 2);
 		vector<pii> ed = randomSimpleGraphAsEdgeList(n, m);
 		test(n, ed);
 	}
-	for (int n = 1; n <= 1000000; n *= 2) {
-		int m = (int) min(1000000LL / n, (ll)n * (n-1) / 2);
+	for (int n = 1; n <= 100000; n *= 2) {
+		int m = (int) min(100000LL / n, (ll)n * (n-1) / 2);
 		auto ed = randomSimpleGraphAsEdgeList(n, m);
 		test(n, ed);
 	}

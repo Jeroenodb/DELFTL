@@ -1,66 +1,48 @@
 #include "../utilities/template.h"
 
-const ll mod = 5;
-ll modpow(ll a, ll e) {
-	if (e == 0) return 1;
-	ll x = modpow(a * a % mod, e >> 1);
-	return e & 1 ? x * a % mod : x;
-}
-
-#define mod dummy
-#define modpow dummy2
+// make `mod` a variable, to be able to brute force a small one
+#define const
 #include "../../content/number-theory/ModPow.h"
-#undef mod
-#undef modpow
-
+#undef const
 #include "../../content/numerical/BerlekampMassey.h"
 
 template<class F>
 void gen(vector<ll>& v, int at, F f) {
-	if (at == sz(v)) f();
-	else {
-		rep(i,0,mod) {
-			v[at] = i;
-			gen(v, at+1, f);
-		}
+	if (at == sz(v)) return f();
+	rep(i,0,mod) v[at] = i, gen(v, at+1, f);
+}
+
+void test(const vector<ll>& start, const vector<ll>& coef) {
+	int n = sz(coef);
+	vector<ll> full = start;
+	rep(i,n,3*n) {
+		full.push_back(0);
+		rep(j,0,n) full[i] = (full[i] + coef[j] * full[i-1 - j]) % mod;
+	}
+	auto res = berlekampMassey(vector<ll>(full.begin(), full.begin() + 2*n));
+	assert(sz(res) <= n);
+	if (sz(res) == n) assert(res == coef);
+	rep(i,sz(res),3*n) { // the 2n terms should also predict the ones after it
+		ll x = 0;
+		rep(j,0,sz(res)) x = (x + res[j] * full[i-1 - j]) % mod;
+		assert(x == full[i]);
 	}
 }
 
 int main() {
+	assert(berlekampMassey({0, 1, 1, 3, 5, 11}) == vector<ll>({1, 2}));
+	mod = 5;
 	rep(n,1,5) {
-		vector<ll> start(n);
-		vector<ll> coef(n), coef2;
-		vector<ll> full(2*n);
-		gen(start, 0, [&]() {
-		gen(coef, 0, [&]() {
-			rep(i,0,n) full[i] = start[i];
-			rep(i,n,2*n) full[i] = 0;
-			rep(i,n,2*n) rep(j,0,n) full[i] = (full[i] + coef[j] * full[i-1 - j]) % mod;
-			coef2 = berlekampMassey(full);
-// rep(i,0,2*n) cerr << full[i] << ' '; cerr << endl;
-// rep(i,0,n) cerr << coef[i] << ' '; cerr << endl;
-// rep(i,0,sz(coef2)) cerr << coef2[i] << ' '; cerr << endl;
-			if (sz(coef2) == n) assert(coef == coef2);
-// rep(i,0,n) cerr << full[i] << ' ';
-			rep(i,n,2*n) {
-				ll x = 0;
-				rep(j,0,sz(coef2)) x = (x + coef2[j] * full[i-1 - j]) % mod;
-				// cerr << x << ' ';
-				assert(x == full[i]);
-			}
-			// cerr << endl;
-// cerr << endl;
-		});
-		});
+		vector<ll> start(n), coef(n);
+		gen(start, 0, [&]() { gen(coef, 0, [&]() { test(start, coef); }); });
+	}
+	mod = 1000000007;
+	mt19937 rng(1);
+	for (int n : {1, 2, 10, 100, 300}) {
+		vector<ll> start(n), coef(n);
+		for (ll& x : start) x = rng() % mod;
+		for (ll& x : coef) x = rng() % mod;
+		test(start, coef);
 	}
 	cout<<"Tests passed!"<<endl;
-	return 0;
-}
-
-int main2() {
-	vector<ll> v{0, 1, 1, 3, 5, 11};
-	auto v2 = berlekampMassey(v);
-	for(auto &x: v2) cout << x << ' ';
-	cout << endl;
-	return 0;
 }

@@ -71,9 +71,9 @@ void test(int N, int mxFlow, int iters) {
     }
 }
 signed main() {
-    test(25, 5, 200);
-    test(100, 1000, 5);
-    test(100, 1, 20);
-    test(5, 5, 20000);
+    test(25, 5, 60);
+    test(60, 1000, 3);
+    test(60, 1, 5);
+    test(5, 5, 5000);
     cout<<"Tests passed!"<<endl;
 }

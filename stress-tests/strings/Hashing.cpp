@@ -4,7 +4,6 @@
 
 typedef uint64_t ull;
 
-#include <sys/time.h>
 int main() {
 	assert((H(1)*2+1-3).get() == 0);
 
@@ -38,5 +37,9 @@ int main() {
 		// No collisions
 		assert(sz(strs) == sz(hashes));
 	}
+	// Thue-Morse, which breaks hashing mod 2^64
+	string a = "a", b = "b";
+	rep(i,0,11) { string c = a + b; b = b + a; a = c; }
+	assert(!(hashString(a) == hashString(b)));
 	cout<<"Tests passed!"<<endl;
 }

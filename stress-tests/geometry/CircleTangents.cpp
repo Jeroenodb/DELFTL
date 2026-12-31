@@ -4,26 +4,27 @@
 #include "../../content/geometry/lineDistance.h"
 #include "../utilities/randGeo.h"
 
-typedef Point<double> P;
-
-signed main() {
-    for (int i = 0; i < 1000000; i++) {
-        P c1 = randIntPt(5), c2 = randIntPt(5);
-        double r1 = sqrt(rand()%20), r2 = sqrt(rand()%20);
-        for (auto sgn : {-1, 1}) {
-            auto tans = tangents(c1, r1, c2, sgn * r2);
-
-            if (tans.size() ==1) {
-                assert((tans[0].first - tans[0].second).dist() < 1e-8);
-                assert(abs((tans[0].first-c1).dist() - r1) < 1e-8);
-                assert(abs((tans[0].first-c2).dist() - r2) < 1e-8);
-            } else if (tans.size() == 2) {
-                for (auto l : tans) {
-                    assert(abs(abs(lineDist(l.first, l.second, c1))-r1) < 1e-8);
-                    assert(abs(abs(lineDist(l.first, l.second, c2))-r2) < 1e-8);
-                }
-            }
-        }
-    }
-    cout<<"Tests passed!"<<endl;
+int main() {
+	srand(1);
+	rep(it,0,300000) {
+		pt c1 = randIntPt(5), c2 = randIntPt(5);
+		int r1 = rand()%7, r2 = rand()%7;
+		for (int s : {-1, 1}) { // internal, external
+			auto tans = tangents(c1, r1, c2, s * r2);
+			int h2 = (int)norm(c1-c2) - (r1-s*r2)*(r1-s*r2);
+			assert(sz(tans) == (c1 == c2 || h2 < 0 ? 0 : h2 ? 2 : 1));
+			for (auto [p, q] : tans) {
+				// on the circles, and at the right distance from each other
+				assert(abs(abs(p-c1) - r1) < 1e-8 && abs(abs(q-c2) - r2) < 1e-8);
+				assert(abs(abs(p-q) - sqrt(h2)) < 1e-7);
+				if (!h2) continue;
+				double d1 = lineDist(p, q, c1), d2 = lineDist(p, q, c2);
+				assert(abs(abs(d1)-r1) < 1e-8 && abs(abs(d2)-r2) < 1e-8);
+				if (r1 && r2) assert((d1*d2 > 0) == (s > 0)); // side of the centers
+			}
+			if (h2 && sz(tans) && (r1 || r2))
+				assert(abs(tans[0].first - tans[1].first) + abs(tans[0].second - tans[1].second) > 1e-3);
+		}
+	}
+	cout<<"Tests passed!"<<endl;
 }

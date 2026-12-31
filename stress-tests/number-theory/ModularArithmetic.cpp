@@ -8,6 +8,8 @@ int main() {
 		Mod mb(b);
 		Mod mc = ma / mb;
 		assert((mc * mb).x == a);
+		assert((ma + mb).x == (a + b) % mod);
+		assert((ma - mb).x == (a - b + mod) % mod);
 	}
 	Mod a = 2;
 	ll cur=1;

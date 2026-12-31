@@ -1,38 +1,23 @@
 #include "../utilities/template.h"
 
-namespace dynamic {
-vi eratosthenes(int LIM) {
-	const int S = (int)round(sqrt(LIM)), R = LIM / 2;
-	vi pr({2}), sieve(S + 1); pr.reserve(LIM / (int)log(LIM));
-	vector<array<int, 2>> cp;
-	for (int i = 3; i <= S; i += 2) if (!sieve[i]) {
-		cp.push_back({i, i * i / 2});
-		for (int j = i * i; j <= S; j += 2 * i) sieve[j] = 1;
-	}
-	for (int L = 1; L <= R; L += S) {
-		vector<bool> block(S);
-		// array<bool, S> block{};
-		for (auto &[p, idx] : cp)
-			for (int i=idx; i < S+L; idx = (i+=p)) block[i-L] = 1;
-		rep(i,0,min(S, R - L))
-			if (!block[i]) pr.push_back((L + i) * 2 + 1);
-	}
-	return pr;
-}
-}
 #include "../../content/number-theory/FastEratosthenes.h"
 #include "../../content/number-theory/Eratosthenes.h"
 
-
 int main() {
-	vi pr1 = eratosthenesSieve(LIM);
-	vi pr2 = eratosthenes();
-	assert(pr1 == pr2);
-
-	for (int lim=121; lim<1000; lim++) {
-		vi pr = eratosthenesSieve(lim);
-		vi r = dynamic::eratosthenes(lim);
-		assert(pr == r);
+	vi pr;
+	rep(i,2,2000) {
+		bool ok = true;
+		for (int p : pr) ok &= i % p != 0;
+		if (ok) pr.push_back(i);
 	}
+	rep(lim,0,400) {
+		assert(eratosthenesSieve(lim) == vi(pr.begin(), lower_bound(all(pr), lim)));
+		rep(i,0,lim) assert(isprime[i] == binary_search(all(pr), i));
+	}
+
+	vi pr1 = eratosthenesSieve(LIM), pr2 = eratosthenes();
+	assert(sz(pr1) == 78498 && pr1 == pr2);
+	rep(i,0,LIM) assert(isprime[i] == isPrime[i]);
+	assert(sz(eratosthenesSieve(MAX_PR)) == 348513);
 	cout<<"Tests passed!"<<endl;
 }

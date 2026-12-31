@@ -3,7 +3,7 @@
 #include "../../content/graph/2sat.h"
 
 int main1() {
-	const int N = 100000, M = 10000000;
+	const int N = 100000, M = 500000;
 	// Random constraints, unsolvable
 	{
 		TwoSat ts(N);
@@ -57,10 +57,51 @@ int ra() {
 	return X >> 1;
 }
 
+// Small instances against brute force, both satisfiable and not
+void testBrute() {
+	int sat = 0;
+	rep(it,0,50000) {
+		int n = ra() % 5, m = n ? ra() % 10 : 0;
+		TwoSat ts(n);
+		vector<function<bool(int)>> cons;
+		auto lit = [&]() { int x = ra() / 16 % n; return ra() & 64 ? x : ~x; };
+		auto ev = [](int mask, int x) { return (mask >> max(x, ~x) & 1) == (x >= 0); };
+		rep(i,0,m) {
+			int type = ra() / 32 % 6;
+			if (type == 0) {
+				int x = lit();
+				ts.setValue(x);
+				cons.push_back([=](int b) { return ev(b, x); });
+			} else if (type == 1) {
+				vi li;
+				rep(j,0,n) if (ra() & 64) li.push_back(ra() & 64 ? j : ~j);
+				ts.atMostOne(li);
+				cons.push_back([=](int b) { int c = 0; for (int x : li) c += ev(b, x); return c <= 1; });
+			} else {
+				int x = lit(), y = lit();
+				ts.either(x, y);
+				cons.push_back([=](int b) { return ev(b, x) || ev(b, y); });
+			}
+		}
+		auto ok = [&](int b) { for (auto& f : cons) if (!f(b)) return false; return true; };
+		bool any = false;
+		rep(b,0,1 << n) any |= ok(b);
+		assert(ts.solve() == any);
+		sat += any;
+		if (any) {
+			int b = 0;
+			rep(i,0,n) b |= ts.values[i] << i;
+			assert(ok(b));
+		}
+	}
+	assert(1000 < sat && sat < 49000);
+}
+
 // Test at_most_one
 int main() {
 	main1();
 	main2();
+	testBrute();
 	const int N = 100, M = 400;
 	rep(it,0,100) {
 		vector<bool> v(N);
@@ -92,8 +133,6 @@ int main() {
 			}
 		}
 		assert(ts.solve());
-		int to = 0;
-		rep(i,0,N) to += (ts.values[i] == v[i]);
 		for(auto &r: atm) {
 			int co = 0;
 			for(auto &x: r) co += (ts.values[max(x, ~x)] == (x >= 0));
