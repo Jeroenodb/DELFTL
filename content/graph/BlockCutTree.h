@@ -10,7 +10,7 @@
  * \centerline{\includegraphics[width=.9\columnwidth]{content/graph/BlockCutTree}}
  * \begin{shortlist}
  *   \item \texttt{t[v]}: blocks of vertex v. It is a cut vertex iff there is more than one.
- *   \item \texttt{t[b]}: vertices of block b. \texttt{t[b][0]} is closest to the root, the lowest-numbered vertex of the component.
+ *   \item \texttt{t[b]}: vertices of block b. \texttt{t[b][0]} is closest to the root, the lowest-numbered vertex of the component. If b is a cycle, they are in cycle order.
  *   \item \texttt{e[b]}: indices of the edges in block b. If there is only one, it is a bridge.
  *   \item The simple paths from a to b visit exactly the vertices in the blocks between a and b in \texttt{t}.
  *   \item The graph can be disconnected (one tree per component) and have multi-edges. Isolated vertices and self loops are in no block.
