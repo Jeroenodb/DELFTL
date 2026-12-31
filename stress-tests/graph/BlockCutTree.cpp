@@ -1,6 +1,6 @@
 #include "../utilities/template.h"
 
-#include "../../content/graph/BlockCutTree.h" // includes BiconnectedComponents.h
+#include "../../content/graph/BlockCutTree.h"
 
 // Two edges are in the same block iff no vertex separates them.
 vvi brute(int n, vector<array<int, 2>>& es) {
@@ -20,53 +20,69 @@ vvi brute(int n, vector<array<int, 2>>& es) {
 	return ret;
 }
 
-int main() {
-	rep(it,0,50000) {
-		int n = rand() % 9, m = n ? rand() % 14 : 0;
-		vector<array<int, 2>> es;
-		// Includes multi-edges and self loops. The latter are in no block.
-		rep(i,0,m) es.push_back({rand() % n, rand() % n});
-		vvi exp = brute(n, es);
+int comps(int n, vector<array<int, 2>>& es, int skipV, int skipE) {
+	vi c(n);
+	iota(all(c), 0);
+	rep(it,0,n) rep(i,0,sz(es)) {
+		auto [a, b] = es[i];
+		if (i != skipE && a != skipV && b != skipV) c[a] = c[b] = min(c[a], c[b]);
+	}
+	return sz(set<int>(all(c))) - (skipV >= 0);
+}
 
-		// Bridges are reported as well, as components with one edge.
-		ed.assign(n, {});
+int main() {
+	rep(it,0,30000) {
+		int n = rand() % 9, m = n ? rand() % 14 : 0;
+		vector<array<int, 2>> es; // includes multi-edges and self loops
+		vvi g(n);
+		rep(i,0,m) {
+			int a = rand() % n, b = rand() % n;
+			es.push_back({a, b});
+			g[a].push_back(b), g[b].push_back(a);
+		}
+		BlockCut bc(g);
+		vvi& t = bc.t;
+		int k = sz(t) - n, C = comps(n, es, -1, -1);
+		vvi blocks(k);
 		rep(i,0,m) {
 			auto [a, b] = es[i];
-			ed[a].emplace_back(b, i);
-			ed[b].emplace_back(a, i);
+			if (a == b) continue;
+			blocks[bc.block(a, b) - n].push_back(i);
 		}
-		vvi got;
-		bicomps([&](const vi& edgelist) { got.push_back(edgelist); });
-		for (auto& b : got) sort(all(b));
-		sort(all(got));
-		assert(got == exp);
-
-		blockcut bc(n, es);
-		int k = sz(bc.bie);
-		got = bc.bie;
-		for (auto& b : got) sort(all(b));
-		vector<set<int>> verts(k);
-		vi cnt(n);
+		vvi tree(n+k);
 		rep(i,0,k) {
-			for (int e : got[i]) for (int v : es[e]) verts[i].insert(v);
-			for (int v : verts[i]) cnt[v]++;
+			set<int> vs;
+			for (int e : blocks[i]) for (int v : es[e]) vs.insert(v);
+			for (int v : vs) tree[v].push_back(n+i), tree[n+i].push_back(v);
+			for (int e : blocks[i])
+				assert((sz(blocks[i]) == 1) == (comps(n, es, -1, e) > C)); // bridges
 		}
-		sort(all(got));
-		assert(got == exp);
-
-		assert(sz(bc.tree) == n+k && sz(bc.biv) == k && sz(bc.bid) == n);
-		vector<vi> tree(n+k), biv(k);
-		rep(i,0,k) for (int v : verts[i]) {
-			if (cnt[v] > 1) tree[v].push_back(n+i), tree[n+i].push_back(v);
-			else biv[i].push_back(v);
+		rep(v,0,n) assert((sz(t[v]) > 1) == (comps(n, es, v, -1) > C)); // cut vertices
+		rep(a,0,n) { // on a simple path from a to b iff in a block on the path in the tree
+			vvi on(n, vi(n));
+			vi path, vis(n);
+			auto rec = [&](auto& self, int v) -> void {
+				path.push_back(v), vis[v] = 1;
+				for (int x : path) on[v][x] = 1;
+				for (int u : g[v]) if (!vis[u]) self(self, u);
+				path.pop_back(), vis[v] = 0;
+			};
+			if (it % 10) break;
+			rec(rec, a);
+			vi par(n+k, -1), q = {a};
+			par[a] = a;
+			rep(i,0,sz(q)) for (int y : t[q[i]]) if (par[y] < 0) par[y] = q[i], q.push_back(y);
+			rep(b,0,n) if (b != a) {
+				vi want(n);
+				if (par[b] >= 0) for (int x = b; x != a; x = par[x])
+					if (x >= n) for (int v : t[x]) want[v] = 1;
+				assert(on[b] == want);
+			}
 		}
-		for (auto& v : bc.tree) sort(all(v));
-		for (auto& v : bc.biv) sort(all(v));
-		assert(bc.tree == tree && bc.biv == biv);
-		rep(v,0,n) {
-			if (!cnt[v]) assert(bc.bid[v] == -1);
-			else assert(verts[bc.bid[v]].count(v));
-		}
+		for (auto& v : t) sort(all(v));
+		assert(t == tree);
+		sort(all(blocks));
+		assert(blocks == brute(n, es));
 	}
 	cout<<"Tests passed!"<<endl;
 }

@@ -1,7 +1,8 @@
 '''
-* Author: Jeroen Op de Beek
+* Author: Claude, Jeroen Op de Beek
 * Date: 2026-12-31
 * License: CC0
+* Source: idea from KACTL's hash.sh
 * Description: Prints your code with the hash of everything up to and including that line in front of
 * it, like in this document. A typo is on the first line that differs. The last line is the hash in
 * the caption. Spaces and // comments are ignored; leave out includes that are not in the listing.

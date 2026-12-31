@@ -1,12 +1,20 @@
 /**
- * Author: Simon Lindholm
+ * Author: Simon Lindholm. access() fixed by Jeroen Op de Beek (from OCPC), shortened by Claude
  * Date: 2016-07-25
  * Source: https://github.com/ngthanhtrung23/ACM_Notebook_new/blob/master/DataStructure/LinkCutTree.h
  * Description: Represents a forest of unrooted trees. You can add and remove
  * edges (as long as the result is still a forest), and check whether
  * two nodes are in the same tree.
+ * \begin{itemize*}
+ *   \item Path from u to v: makeRoot(u), access(v), v->splay(). Then the splay tree of v contains exactly this path, from u to v.
+ *     Keep e.g. sums up to date in fix() and read them from v.
+ *   \item To change a value: v->splay(), change it, v->fix().
+ *   \item Rooted trees: the root is access(v)->first(), and the LCA is the result of access(v) after access(u).
+ *     Only makeRoot and cut(u,v) change roots: cut makes u and v the roots of their trees. link(u,v) keeps the root of v.
+ *   \item In fix(), a child with flip set has its order still reversed. This matters if the order matters.
+ * \end{itemize*}
  * Time: All operations take amortized O(\log N).
- * Status: Stress-tested a bit for N <= 20
+ * Status: stress-tested, including paths, roots and LCA
  */
 #pragma once
 
@@ -81,7 +89,7 @@ struct LinkCut {
 	void makeRoot(Node* u) { /// Move u to root of represented tree.
 		access(u);
 		u->splay();
-		u->flip ^= 1;
+		u->flip ^= 1; u->pushFlip();
 	}
 	Node* access(Node* u) { /// Move u to root aux tree. Return the root of the root aux tree.
 		Node* last = 0;

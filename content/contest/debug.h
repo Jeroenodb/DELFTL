@@ -1,5 +1,5 @@
 /**
- * Author: Jeroen Op de Beek
+ * Author: Claude, Jeroen Op de Beek
  * Date: 2026-12-31
  * License: CC0
  * Description: Optional debug print to stderr. Handles nested containers, pairs and

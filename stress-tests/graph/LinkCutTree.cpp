@@ -3,8 +3,91 @@
 #include "../../content/graph/LinkCutTree.h"
 #include "../../content/data-structures/UnionFind.h"
 
+// The nodes of a splay tree from left to right, without changing it
+void inorder(Node* n, bool flip, vector<Node*>& out) {
+	if (!n) return;
+	flip ^= n->flip;
+	inorder(n->c[flip], flip, out);
+	out.push_back(n);
+	inorder(n->c[!flip], flip, out);
+}
+
+// Compares with a rooted forest. connected() alone does not notice it if access(v)
+// leaves nodes below v on the path, which was a bug in KACTL.
+void testPaths() {
+	rep(it,0,1500) {
+		int N = rand() % 12 + 1;
+		LinkCut lc(N);
+		vector<set<int>> g(N);
+		vi root(N); iota(all(root), 0);
+		auto path = [&](int a, int b) { // empty if not connected
+			vi par(N, -1), q = {a}, res;
+			par[a] = a;
+			rep(i,0,sz(q)) for (int y : g[q[i]]) if (par[y] < 0) par[y] = q[i], q.push_back(y);
+			if (par[b] < 0) return res;
+			for (int x = b; x != a; x = par[x]) res.push_back(x);
+			res.push_back(a);
+			reverse(all(res));
+			return res;
+		};
+		auto setRoot = [&](int r) { rep(x,0,N) if (!path(r, x).empty()) root[x] = r; };
+		auto check = [&](Node* top, vi want) {
+			assert(!top->p && !top->pp && !top->flip);
+			vector<Node*> have;
+			inorder(top, 0, have);
+			assert(sz(have) == sz(want));
+			rep(i,0,sz(have)) assert(have[i] == &lc.node[want[i]]);
+		};
+		rep(it2,0,300) {
+			int a = rand() % N, b = rand() % N;
+			Node *u = &lc.node[a], *v = &lc.node[b];
+			vi p = path(a, b);
+			switch (rand() % 8) {
+			case 0: case 1:
+				if (!p.empty()) break;
+				lc.link(a, b); // keeps the root of b
+				g[a].insert(b), g[b].insert(a);
+				setRoot(root[b]);
+				break;
+			case 2:
+				if (g[a].empty()) break;
+				b = *next(g[a].begin(), rand() % sz(g[a]));
+				lc.cut(a, b); // a and b become the roots
+				g[a].erase(b), g[b].erase(a);
+				setRoot(a), setRoot(b);
+				break;
+			case 3:
+				lc.makeRoot(u);
+				setRoot(a);
+				break;
+			case 4: // path between two nodes
+				if (p.empty()) break;
+				lc.makeRoot(u), lc.access(v), v->splay();
+				setRoot(a);
+				check(v, p);
+				break;
+			case 5: // path to the root, without changing the root
+				lc.access(v), v->splay();
+				check(v, path(root[b], b));
+				break;
+			case 6: // root
+				assert(lc.access(v)->first() == &lc.node[root[b]]);
+				break;
+			case 7: { // lca
+				if (p.empty()) break;
+				vi x = path(root[a], a), y = path(root[a], b);
+				int i = 0;
+				while (i < min(sz(x), sz(y)) && x[i] == y[i]) i++;
+				lc.access(u);
+				assert(lc.access(v) == &lc.node[x[i-1]]);
+			}}
+		}
+	}
+}
+
 int main() {
 	srand(2);
+	testPaths();
 	LinkCut lczero(0);
 	rep(it,0,2000) {
 		int N = rand() % 20 + 1;
