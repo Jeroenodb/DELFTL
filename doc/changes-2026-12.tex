@@ -82,7 +82,7 @@ Older printouts of these listings are out of date.
 \bottomrule
 \end{longtable}}
 
-\textbf{New:} \texttt{hash.py}, \texttt{tasks.json}, \texttt{debug.h} (\texttt{DEB(x)}, optional), \texttt{ConvexHullIndices}, which returns indices and includes the points on the edges (the points must be distinct), and \texttt{PersistentSegmentTree}, with point add and range sum on every old version. \textbf{Removed:} \texttt{hash.sh}, \texttt{.bashrc} and \texttt{Point.h}, which no printed code uses any more. \texttt{BiconnectedComponents} and \texttt{phiFunction} are still in the repository, but not in the PDF; the formulas for $\phi$ are.
+\textbf{New:} \texttt{hash.py}, \texttt{tasks.json}, \texttt{debug.h} (\texttt{DEB(x)}, optional), \texttt{ConvexHullIndices}, which returns indices and includes the points on the edges (the points must be distinct), \texttt{PersistentSegmentTree}, with point add and range sum on every old version, and \texttt{CentroidDecomposition}, which finds each centroid in one DFS. The large Rick drawing is commented out to make space. \textbf{Removed:} \texttt{hash.sh}, \texttt{.bashrc} and \texttt{Point.h}, which no printed code uses any more. \texttt{BiconnectedComponents} and \texttt{phiFunction} are still in the repository, but not in the PDF; the formulas for $\phi$ are.
 
 \textbf{Credits:} the header of each file names the original authors and the source of a variant. \texttt{ConvexHullIndices} is a variant of \texttt{ConvexHull} by Stjepan Glavina and chilli. \texttt{BlockCutTree} uses a known technique, also described on \href{https://oi-wiki.org/graph/block-forest/}{OI Wiki}.
 
@@ -94,7 +94,7 @@ Older printouts of these listings are out of date.
 \textbf{New note:} \texttt{SegmentInPolygon}: how to test if a segment is inside a non-convex polygon, in the section Polygons. The past World Finals needed this twice (2017 Airport Construction, 2021 Guardians of the Gallery), and nothing in the reference did it. The tested code is \texttt{LineInPolygon.h}, which is not printed. It checks sides in \texttt{G}, but computes positions in \texttt{double}, so it does not solve the precision problems of the 2021 problem. The note also has a simpler way for shortest paths and longest segments: only use pairs of vertices with nothing in between. The test checks that this gives the same answers.
 
 \section{Tests}
-All 163 tests pass, and every header with runnable code now has one. At the start, 53 of 86 passed; many did not compile, and some tested a pasted copy instead of the real code. \texttt{make test} runs everything, and \texttt{./doc/scripts/run-all.sh graph/HLD} runs a selection. \texttt{make test-compiles} checks that the headers compile. Some tests change a listing like you would in a contest, for example to compose functions $ax+b$ modulo a prime, where the order matters. \texttt{stress-tests/utilities/variants.py} makes these variants from the current listings.
+All 164 tests pass, and every header with runnable code now has one. At the start, 53 of 86 passed; many did not compile, and some tested a pasted copy instead of the real code. \texttt{make test} runs everything, and \texttt{./doc/scripts/run-all.sh graph/HLD} runs a selection. \texttt{make test-compiles} checks that the headers compile. Some tests change a listing like you would in a contest, for example to compose functions $ax+b$ modulo a prime, where the order matters. \texttt{stress-tests/utilities/variants.py} makes these variants from the current listings.
 
 \section{Not changed}
 \begin{itemize}
