@@ -26,7 +26,16 @@
 	If $(x,y)$ is one solution, then all solutions are given by
 	$$\left(x+\frac{kb}{\gcd(a,b)}, y-\frac{ka}{\gcd(a,b)}\right), \quad k\in\mathbb{Z}$$
 
-	\kactlimport{phiFunction.h}
+	% \kactlimport{phiFunction.h}
+	\subsection{Euler's $\phi$ function}
+	$\phi(n)$ is the number of positive integers $\leq n$ that are coprime with $n$.
+	$\phi(n)=n \prod_{p|n}(1-1/p)$, so $\phi(p^k)=(p-1)p^{k-1}$, and $\phi(mn)=\phi(m)\phi(n)$ for $m,n$ coprime.
+
+	$\sum_{d|n} \phi(d) = n$, $\sum_{1\leq k \leq n, \gcd(k,n)=1} k = n \phi(n)/2, n>1$
+
+	\textbf{Euler's thm}: $a,n$ coprime $\Rightarrow a^{\phi(n)} \equiv 1 \pmod{n}$.
+
+	\textbf{Fermat's little thm}: $p$ prime, $p \nmid a \Rightarrow a^{p-1} \equiv 1 \pmod{p}$.
 
 \section{Fractions}
 	\kactlimport{ContinuedFractions.h}
