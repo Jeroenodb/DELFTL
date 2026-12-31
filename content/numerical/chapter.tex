@@ -43,25 +43,12 @@
   \kactlimport{PolynomialMod.h}
 
 \section{Newton's Method}
-
-    Let's generalize the Sieveking-Kung algorithm. Consider equation $F(P) = 0$ where $P(x)$ should be a polynomial and $F(x)$ is some polynomial-valued function.
-
-    Let $F(Q_k) \equiv 0 \pmod{x^{a}}$. We need to find $Q_{k+1} \equiv Q_k + x^a C \pmod{x^{2a}}$ such that $F(Q_{k+1}) \equiv 0 \pmod{x^{2a}}$.
-
-    For polynomial $F$: $F(x) = F(y) + (x-y)F'(y) + (x-y)^2 G(x,y)$ for some polynomial $G$. Substituting $x = Q_{k+1}$ and $y=Q_k$, we get
-
-    $F(Q_{k+1}) \equiv F(Q_k) + (Q_{k+1} - Q_k) F'(Q_k) + (Q_{k+1} - Q_k)^2 G(x, y) \pmod{x^{2a}}.$
-
-    Since $Q_{k+1} - Q_k \equiv 0 \pmod{x^a}$, it also holds that $(Q_{k+1} - Q_k)^2 \equiv 0 \pmod{x^{2a}}$, thus
-
-    $0 \equiv F(Q_{k+1}) \equiv F(Q_k) + (Q_{k+1} - Q_k) F'(Q_k) \pmod{x^{2a}}.$
-
-    The last formula gives us the value of $Q_{k+1}$:
-
-    $\boxed{Q_{k+1} = Q_k - \dfrac{F(Q_k)}{F'(Q_k)} \pmod{x^{2a}}}$
-
-    Thus, knowing how to invert polynomials and how to compute $F(Q_k)$, we can find $n$ coefficients of $P$ with the complexity
-
-    $T(n) = T(n/2) + f(n)$
-
-    where $f(n)$ is the time needed to compute $F(Q_k)$ and $F'(Q_k)^{-1}$ which is usually $O(n \log n)$.
+    Finds a power series $P$ with $F(P) = 0$, doubling the number of correct terms each step. If $Q \equiv P \pmod{x^a}$, then
+    $$P \equiv Q - \frac{F(Q)}{F'(Q)} \pmod{x^{2a}}$$
+    because the next Taylor term has a factor $(P-Q)^2 \equiv 0$. Start with the constant term $Q = P(0)$; $F'(Q)$ needs a nonzero constant term.
+    If a step takes $O(n \log n)$, so does everything together. Steps for a given $A$:
+    \begin{shortlist}
+    \item $1/A$: $Q(2 - AQ)$, from $F(P) = 1/P - A$
+    \item $e^A$: $Q(1 + A - \ln Q)$, from $F(P) = \ln P - A$
+    \item $\sqrt{A}$: $(Q + A/Q)/2$, from $F(P) = P^2 - A$
+    \end{shortlist}
