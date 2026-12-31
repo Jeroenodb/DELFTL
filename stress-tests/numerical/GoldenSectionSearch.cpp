@@ -16,5 +16,12 @@ int main() {
 		if (it % 10 == 1) m = -100;
 		for (auto f : {steep, quadratic, quartic}) assert(abs(gss(-100, 100, f) - m) < 1.1e-7);
 	}
+	rep(it,0,300) { // nested, with lambdas: minimum of a convex function of x and y
+		double p = rand() % 200 / 10. - 10, q = rand() % 200 / 10. - 10, c = rand() % 19 / 10. - .9;
+		auto g = [&](double x, double y) { return (x-p)*(x-p) + (y-q)*(y-q) + c*(x-p)*(y-q); };
+		auto best = [&](double x) { return gss(-100, 100, [&](double y) { return g(x, y); }); };
+		double x = gss(-100, 100, [&](double x) { return g(x, best(x)); });
+		assert(abs(x - p) < 1e-5 && abs(best(x) - q) < 1e-5);
+	}
 	cout<<"Tests passed!"<<endl;
 }

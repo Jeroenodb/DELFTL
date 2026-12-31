@@ -53,6 +53,7 @@ Older printouts of these listings are out of date.
 \texttt{PolyRootsMod} & \texttt{4d1138} & \texttt{e44850} & 66\,$\to$\,64 & Found no roots if the leading coefficient was 0. Also less nested.\\
 \texttt{BumpAllocatorSTL} & \texttt{bb66d4} & \texttt{3f11a8} & 14\,$\to$\,15 & Copying or swapping vectors did not compile in C++20.\\
 \texttt{RungeKutta} & \texttt{c07f01} & \texttt{72bf2b} & 6\,$\to$\,6 & Now accepts lambdas.\\
+\texttt{GoldenSectionSearch} & \texttt{31d45b} & \texttt{d7b114} & 14\,$\to$\,15 & Now accepts lambdas, so you can nest it.\\
 \texttt{sphericalDistance} & \texttt{611f07} & \texttt{80b54c} & 8\,$\to$\,8 & Could return NaN for opposite points.\\
 \texttt{ModSqrt} & \texttt{19a793} & \texttt{58060a} & 24\,$\to$\,24 & Looped forever for primes above about $3\cdot10^9$.\\
 \midrule\multicolumn{5}{@{}l}{\textbf{New version from KACTL}}\\
@@ -349,6 +350,15 @@ The new version matches an exact brute force on random cases, including parallel
 +template<class T, class F>
 +T rk4(double t, T x, double dt, F df){
      T k1 = dt*df(t,x), k2 = dt*df(t+dt/2, x+k1/2),
+\end{lstlisting}
+\subsection*{GoldenSectionSearch}
+\textbf{Problem.} The same as \texttt{RungeKutta}: \texttt{double (*f)(double)} only accepts a normal function, not a lambda that uses local variables. So you could not nest it, to find a minimum over two variables.
+
+\textbf{Fix.} Accept any type \texttt{F} that can be called. KACTL still has this limitation.
+\begin{lstlisting}
+-double gss(double a, double b, double (*f)(double)) {
++template<class F>
++double gss(double a, double b, F f) {
 \end{lstlisting}
 \subsection*{sphericalDistance}
 \textbf{Problem.} For opposite points on the sphere, \texttt{d} should be exactly 2, but rounding can make it slightly larger. \texttt{asin} of a number above 1 is NaN. This happened for 102 of 100\,000 random pairs of opposite points.
