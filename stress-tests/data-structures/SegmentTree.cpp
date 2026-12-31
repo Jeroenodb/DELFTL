@@ -18,7 +18,7 @@ const int lut[6][6] = {
 };
 
 // Test the actual header with both max and a non-commutative operation, for
-// which INT_MIN (the header's default) acts as the identity.
+// which INT_MIN (the header's unit) acts as the identity.
 bool nonabelian;
 int op(int a, int b) {
 	if (!nonabelian) return a > b ? a : b;
@@ -31,24 +31,24 @@ int op(int a, int b) {
 int main() {
 	{
 		Tree t(0);
-		assert(t.query(0, 0).mx == INT_MIN);
+		assert(t.query(0, 0) == unit);
 	}
 
 	rep(mode,0,2) rep(n,1,10) {
 		nonabelian = mode;
 		Tree tr(n);
-		vi v(n, INT_MIN);
+		vi v(n, unit);
 		rep(it,0,100000) {
 			int i = ra() % (n+1), j = ra() % (n+1);
 			if (ra() % 100 < 30) {
-				int res = INT_MIN;
+				int res = unit;
 				rep(k,i,j) res = op(res, v[k]);
-				assert(res == tr.query(i,j).mx);
+				assert(res == tr.query(i,j));
 			}
 			else {
 				i = min(i, n-1);
 				v[i] = ra() / 4 % 6;
-				tr.update(i, {v[i]});
+				tr.update(i, v[i]);
 			}
 		}
 	}

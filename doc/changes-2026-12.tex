@@ -61,7 +61,6 @@ Older printouts of these listings are out of date.
 \texttt{CirclePolygonIntersection} & \texttt{f30955} & \texttt{c7a9ae} & 17\,$\to$\,17 & Slightly more precise.\\
 \midrule\multicolumn{5}{@{}l}{\textbf{Rewritten, different use}}\\
 \texttt{BlockCutTree} & \texttt{b8b623} & \texttt{615dee} & 36\,$\to$\,28 & Stands alone, includes all vertices: \texttt{BiconnectedComponents} (32 lines) is no longer printed. Call \texttt{BlockCut bc(n, es)}.\\
-\texttt{SegmentTree} & \texttt{0f4bdb} & \texttt{1480eb} & 19\,$\to$\,19 & Easier to change: \texttt{T} is a struct, and its default value is the empty range. \texttt{unit} and \texttt{def} are gone. Use \texttt{update(i, \{x\})} and \texttt{query(l, r).mx}.\\
 \midrule\multicolumn{5}{@{}l}{\textbf{Shorter or simpler, same use}}\\
 \texttt{LinkCutTree} & \texttt{b53f53} & \texttt{449b27} & 96\,$\to$\,85 & Three similar blocks became one loop. The description says how to do path queries, rerooting and LCA.\\
 \texttt{MinCostMaxFlow} & \texttt{58385b} & \texttt{a16461} & 79\,$\to$\,74 & A bit slower on dense graphs. Normal \texttt{priority\_queue}, no pbds. Call \texttt{maxflow} once per object.\\
@@ -70,6 +69,7 @@ Older printouts of these listings are out of date.
 \texttt{MinPlusConvolution} & \texttt{df7f06} & \texttt{6c2ae2} & 33\,$\to$\,30 & Fewer long intrinsic names.\\
 \texttt{PowerseriesInverse} & \texttt{5b04b5} & \texttt{a12792} & 12\,$\to$\,13 & Simpler loop.\\
 \texttt{PowerseriesLog} & \texttt{86b64a} & \texttt{3ff060} & 18\,$\to$\,17 & Fewer temporary variables.\\
+\texttt{SegmentTree} & \texttt{0f4bdb} & \texttt{84354f} & 19\,$\to$\,20 & \texttt{T}, \texttt{unit} and \texttt{f} are now above the struct, so \texttt{T} can be any type without \texttt{static constexpr}. \texttt{def} is gone.\\
 \texttt{GeoBoilerplate} & \texttt{9e3ed5} & \texttt{e4e45f} & 18\,$\to$\,18 & Shorter \texttt{ccw} and \texttt{norm}.\\
 \texttt{ManhattanMST} & \texttt{df6f59} & \texttt{69ebc8} & 23\,$\to$\,22 & Uses \texttt{pt} instead of \texttt{Point}.\\
 \texttt{FastDelaunay} & \texttt{eefdf5} & \texttt{334dc8} & 88\,$\to$\,88 & Uses \texttt{pt} instead of \texttt{Point}. Set PT and G to \texttt{ll}.\\
