@@ -13,6 +13,8 @@ Points on the edge of the hull between two other points are not considered part 
 \includegraphics[width=\textwidth]{content/geometry/ConvexHull}
 \vspace{-6mm}
 \end{minipage}
+To keep the points on the edges (distinct points only): use \texttt{ccw(..) < 0},
+size \texttt{2*pts.size()} and return the first \texttt{min(t, sz(pts))} points.
  * Time: O(n \log n)
  * Status: stress-tested, tested with kattis:convexhull
 */
