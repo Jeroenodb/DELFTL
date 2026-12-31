@@ -30,7 +30,16 @@ int comps(int n, vector<array<int, 2>>& es, int skipV, int skipE) {
 	return sz(set<int>(all(c))) - (skipV >= 0);
 }
 
+void picture() { // the example in content/graph/BlockCutTree.tex
+	vector<array<int, 2>> es = {{0,1},{1,2},{2,3},{0,3},{3,4},{3,5},{5,6},{6,7},{3,7},{5,7},{8,9},{8,9}};
+	BlockCut bc(11, es);
+	assert(bc.t == vvi({{13},{13},{13},{11,12,13},{11},{12},{12},{12},{14},{14},{},
+		{3,4},{3,7,6,5},{0,3,2,1},{8,9}}));
+	assert(vvi(bc.e.begin() + 11, bc.e.end()) == vvi({{4},{5,6,7,8,9},{0,1,2,3},{10,11}}));
+}
+
 int main() {
+	picture();
 	rep(it,0,30000) {
 		int n = rand() % 9, m = n ? rand() % 14 : 0;
 		vector<array<int, 2>> es; // includes multi-edges and self loops
@@ -40,15 +49,12 @@ int main() {
 			es.push_back({a, b});
 			g[a].push_back(b), g[b].push_back(a);
 		}
-		BlockCut bc(g);
+		BlockCut bc(n, es);
 		vvi& t = bc.t;
 		int k = sz(t) - n, C = comps(n, es, -1, -1);
-		vvi blocks(k);
-		rep(i,0,m) {
-			auto [a, b] = es[i];
-			if (a == b) continue;
-			blocks[bc.block(a, b) - n].push_back(i);
-		}
+		assert(sz(bc.e) == sz(t));
+		rep(v,0,n) assert(bc.e[v].empty());
+		vvi blocks(bc.e.begin() + n, bc.e.end());
 		vvi tree(n+k);
 		rep(i,0,k) {
 			set<int> vs;

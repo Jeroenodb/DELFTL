@@ -1,0 +1,51 @@
+% Source of BlockCutTree.pdf. Build: cd content/graph; pdflatex BlockCutTree.tex
+% The values are checked in stress-tests/graph/BlockCutTree.cpp.
+\documentclass[tikz,border=1pt]{standalone}
+\usepackage[scaled]{helvet}
+\renewcommand\familydefault{\sfdefault}
+\usetikzlibrary{backgrounds}
+\definecolor{A}{HTML}{0072B2}\definecolor{B}{HTML}{D55E00}
+\definecolor{C}{HTML}{009E73}\definecolor{D}{HTML}{B0579A}
+\begin{document}
+\begin{tikzpicture}[
+	v/.style={circle,draw,thick,fill=white,inner sep=0pt,minimum size=4.4mm,font=\small},
+	cut/.style={v,very thick,fill=yellow!60},
+	b/.style={rectangle,fill=#1,text=white,inner sep=0pt,minimum width=4.6mm,minimum height=3.8mm,font=\small\bfseries},
+	e/.style={line width=2.2pt,#1!55}, t/.style={densely dashed,semithick},
+	blob/.style={fill=#1!16,draw=#1!16,line width=7.5mm,line join=round}]
+% graph
+\node[v] (0) at (1.2,1.5) {0}; \node[v] (1) at (0,.75) {1}; \node[v] (2) at (1.2,0) {2};
+\node[cut] (3) at (2.4,.75) {3}; \node[v] (4) at (2.4,2.35) {4};
+\node[v] (5) at (4,1.5) {5}; \node[v] (6) at (5.2,.75) {6}; \node[v] (7) at (4,0) {7};
+\node[v] (8) at (6.5,1.5) {8}; \node[v] (9) at (6.5,0) {9}; \node[v] (10) at (7.6,.75) {10};
+% blocks
+\node[b=A] (b12) at (1.2,.75) {13}; \node[b=B] (b11) at (2.4,1.6) {11};
+\node[b=C] (b13) at (3.45,.75) {12}; \node[b=D] (b14) at (6.5,.75) {14};
+\begin{scope}[on background layer]
+	\filldraw[blob=A] (0.center)--(1.center)--(2.center)--(3.center)--cycle;
+	\filldraw[blob=C] (3.center)--(5.center)--(6.center)--(7.center)--cycle;
+	\draw[blob=B,line cap=round] (3.center)--(4.center);
+	\draw[blob=D,line width=9.5mm,line cap=round] (8.center)--(9.center);
+	\draw[e=A] (0)--(1)--(2)--(3)--(0); \draw[e=B] (3)--(4);
+	\draw[e=C] (3)--(5)--(6)--(7)--(3) (5)--(7);
+	\draw[e=D] (8) to[bend left=50] (9) (8) to[bend right=50] (9);
+	\draw[t] (b12)--(0) (b12)--(1) (b12)--(2) (b12)--(3) (b11)--(3) (b11)--(4)
+		(b13)--(3) (b13)--(5) (b13)--(6) (b13)--(7) (b14)--(8) (b14)--(9);
+\end{scope}
+% edge indices
+\begin{scope}[every node/.style={font=\scriptsize,inner sep=0pt}]
+	\foreach \x/\y/\i/\c in {.5/1.3/0/A, .5/.2/1/A, 1.9/.2/2/A, 1.8/1.35/3/A, 2.65/1.95/4/B, 3.1/1.35/5/C,
+		4.7/1.3/6/C, 4.7/.2/7/C, 3.1/.15/8/C, 4.17/.98/9/C, 5.87/.75/10/D, 7.13/.75/11/D}
+		\node[text=\c!80!black] at (\x,\y) {\i};
+\end{scope}
+% what is stored
+\begin{scope}[every node/.style={anchor=west,font=\small,inner sep=0pt}]
+	\node at (-.3,-.95) {\texttt{t[3]\,=\,\{11,12,13\}}\; cut vertex};
+	\node at (-.3,-1.4) {\texttt{t[13]\,=\,\{0,3,2,1\}}\; cycle order};
+	\node at (-.3,-1.85) {\texttt{e[13]\,=\,\{0,1,2,3\}}\; edge indices};
+	\node at (4.4,-.95) {\texttt{t[10]\,=\,\{\}}\; isolated};
+	\node at (4.4,-1.4) {\texttt{e[11]\,=\,\{4\}}\; bridge};
+	\node at (4.4,-1.85) {\texttt{e[14]\,=\,\{10,11\}}\; multi-edge};
+\end{scope}
+\end{tikzpicture}
+\end{document}

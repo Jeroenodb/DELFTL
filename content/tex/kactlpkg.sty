@@ -278,6 +278,10 @@
 	\marks\hdrmark{#1}
 }
 
+% Compact list for descriptions.
+\newlist{shortlist}{itemize}{1}
+\setlist[shortlist]{label=\textbullet,nosep,leftmargin=7pt,labelsep=2pt}
+
 % Like \needspace, except with flush bottoms.
 \newcommand{\myneedspace}[1]{%
   \begingroup
@@ -289,6 +293,10 @@
   \endgroup
 }
 
+% Do not leave a section title and the title below it at the bottom of a column.
+\let\@kactlsection\section
+\renewcommand{\section}{\par\myneedspace{8\baselineskip}\@kactlsection}
+
 \newcommand{\kactlimport}[2][]{ % Using empty default parameter
 	\leftcaption{}\rightcaption{}
 	\lstset{numbers=none,xleftmargin=0pt}
@@ -297,7 +305,7 @@
 	\setboolean{hastime}{false}
 	\setboolean{hasmemory}{false}
 	\setboolean{hasleftcaption}{false}
-	\myneedspace{3\baselineskip}
+	\myneedspace{5\baselineskip}
 	\penalty-100
 	{\large #2}
 	\immediate\write18{rm -f \@builddir/kactl.tmp} % Don't include old kactl.tmp on failure.

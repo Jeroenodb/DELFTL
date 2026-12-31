@@ -5,14 +5,14 @@
  * Description: Represents a forest of unrooted trees. You can add and remove
  * edges (as long as the result is still a forest), and check whether
  * two nodes are in the same tree.
- * \begin{itemize*}
- *   \item Path from u to v: makeRoot(u), access(v), v->splay(). Then the splay tree of v contains exactly this path, from u to v.
- *     Keep e.g. sums up to date in fix() and read them from v.
- *   \item To change a value: v->splay(), change it, v->fix().
- *   \item Rooted trees: the root is access(v)->first(), and the LCA is the result of access(v) after access(u).
- *     Only makeRoot and cut(u,v) change roots: cut makes u and v the roots of their trees. link(u,v) keeps the root of v.
- *   \item In fix(), a child with flip set has its order still reversed. This matters if the order matters.
- * \end{itemize*}
+ * \begin{shortlist}
+ *   \item Path from u to v: \texttt{makeRoot(u), access(v), v->splay()}. Then the splay tree of v is exactly this path,
+ *     in order. Keep e.g. sums up to date in \texttt{fix()} and read them from v.
+ *   \item Change a value: \texttt{v->splay()}, change it, \texttt{v->fix()}.
+ *   \item Root of v: \texttt{access(v)->first()}. LCA: the result of \texttt{access(v)} after \texttt{access(u)}.
+ *   \item \texttt{link(u,v)} keeps the root of v; \texttt{cut(u,v)} makes u and v roots.
+ *   \item In \texttt{fix()}, a child with \texttt{flip} set is still in reversed order.
+ * \end{shortlist}
  * Time: All operations take amortized O(\log N).
  * Status: stress-tested, including paths, roots and LCA
  */
