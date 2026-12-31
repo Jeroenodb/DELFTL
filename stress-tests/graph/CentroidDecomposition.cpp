@@ -20,25 +20,25 @@ void solve(int r, int n) { // same as the listing, with the comment filled in
 	assert(comp(r, -1) == n);
 	maxLevel = max(maxLevel, ++level);
 	int c = -1;
-	auto dfs = [&](auto&& f, int at, int from) -> int {
+	auto dfs = [&](auto&& self, int at, int from) -> int {
 		sz[at] = 1;
-		for (int u : adj[at]) if (u != from && !done[u])
-			sz[at] += f(f, u, at);
+		for (int to : adj[at]) if (to != from && !done[to])
+			sz[at] += self(self, to, at);
 		if (c < 0 && 2*sz[at] >= n) c = at;
 		return sz[at];
 	};
 	dfs(dfs, r, -1), done[c] = 1;
 	vi cnt(n + 1);
 	cnt[0] = 1;
-	for (int u : adj[c]) if (!done[u]) {
-		assert(2 * comp(u, -1) <= n);
+	for (int to : adj[c]) if (!done[to]) {
+		assert(2 * comp(to, -1) <= n);
 		vi ds;
-		depths(u, c, 1, ds);
+		depths(to, c, 1, ds);
 		for (int d : ds) if (d <= K && K-d <= n) paths += cnt[K-d];
 		for (int d : ds) cnt[d]++;
 	}
-	for (int u : adj[c]) if (!done[u])
-		solve(u, sz[u] < sz[c] ? sz[u] : n - sz[c]);
+	for (int to : adj[c]) if (!done[to])
+		solve(to, sz[to] < sz[c] ? sz[to] : n - sz[c]);
 	level--;
 }
 

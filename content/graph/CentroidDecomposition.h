@@ -15,15 +15,15 @@
 vvi adj; vi sz, done;
 void solve(int r, int n) { // n: size of the component of r
 	int c = -1;
-	auto dfs = [&](auto&& f, int at, int from) -> int {
+	auto dfs = [&](auto&& self, int at, int from) -> int {
 		sz[at] = 1;
-		for (int u : adj[at]) if (u != from && !done[u])
-			sz[at] += f(f, u, at);
+		for (int to : adj[at]) if (to != from && !done[to])
+			sz[at] += self(self, to, at);
 		if (c < 0 && 2*sz[at] >= n) c = at;
 		return sz[at];
 	};
 	dfs(dfs, r, -1), done[c] = 1;
 	// handle the paths through c here (skip done vertices)
-	for (int u : adj[c]) if (!done[u])
-		solve(u, sz[u] < sz[c] ? sz[u] : n - sz[c]);
+	for (int to : adj[c]) if (!done[to])
+		solve(to, sz[to] < sz[c] ? sz[to] : n - sz[c]);
 }
