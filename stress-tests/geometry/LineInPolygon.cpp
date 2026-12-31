@@ -3,6 +3,7 @@
 #include "geoLL.h"
 #include "../../content/geometry/InsidePolygon.h"
 #include "../../content/geometry/LineInPolygon.h"
+#include "../../content/geometry/SegmentIntersection.h"
 #include "../utilities/genPolygon.h"
 
 struct Frac {
@@ -36,6 +37,69 @@ vector<pair<Frac, Frac>> brute(vector<pt> p, pt a, pt b) {
 	return res;
 }
 
+// The simpler test for shortest paths: nothing may touch the segment, except at its ends.
+bool simpleVisible(vector<pt>& p, int i, int j) {
+	int n = sz(p);
+	if ((i+1) % n == j || (j+1) % n == i) return 1;
+	rep(k,0,n) {
+		int l = (k+1) % n;
+		if (k == i || k == j || l == i || l == j) continue;
+		if (sz(segInter(p[i], p[j], p[k], p[l]))) return 0;
+	}
+	vector<pt> q;
+	for (pt x : p) q.push_back(x * 2LL);
+	return inPolygon(q, p[i] + p[j], false);
+}
+void testShortestPaths(vector<pt>& p) {
+	int n = sz(p);
+	vector<vector<double>> d[2];
+	rep(t,0,2) {
+		d[t].assign(n, vector<double>(n, 1e9));
+		rep(i,0,n) rep(j,0,n) if (i != j) {
+			bool edge = (i+1) % n == j || (j+1) % n == i;
+			if (t ? simpleVisible(p, i, j) : edge || segmentInPolygon(p, p[i], p[j]))
+				d[t][i][j] = sqrt(norm(p[i] - p[j]));
+		}
+		rep(k,0,n) rep(i,0,n) rep(j,0,n) d[t][i][j] = min(d[t][i][j], d[t][i][k] + d[t][k][j]);
+	}
+	rep(i,0,n) rep(j,0,n) assert(abs(d[0][i][j] - d[1][i][j]) < 1e-9);
+}
+
+// Is direction d at vertex i inside the angle of the (ccw) polygon, or along an edge?
+bool inAngle(vector<pt>& p, int i, pt d) {
+	int n = sz(p);
+	pt u = p[(i+n-1) % n] - p[i], w = p[(i+1) % n] - p[i];
+	if (cross(w, u) > 0 || (cross(w, u) == 0 && in(w, u) < 0)) return cross(w, d) >= 0 && cross(d, u) >= 0;
+	return !(cross(u, d) > 0 && cross(d, w) > 0);
+}
+// How far can the segment from vertex i to vertex j continue after j? In multiples of its length.
+double extend(vector<pt>& p, int i, int j) {
+	pt a = p[j], d = p[j] - p[i];
+	double res = 1e18;
+	rep(k,0,sz(p)) {
+		pt u = p[k] - a, v = p[(k+1) % sz(p)] - a;
+		ll c = cross(d, u), e = cross(d, v), s = in(d, u), t = in(d, v);
+		if (sgn(c) * sgn(e) < 0) {
+			double x = (s + (t-s) * ((double)c / (c-e))) / norm(d);
+			if (x > 1e-9) res = min(res, x);
+		}
+		if (!c && s >= 0 && !inAngle(p, k, d)) res = min(res, (double)s / norm(d));
+	}
+	return res;
+}
+void testLongest(vector<pt> p) {
+	ll area = 0;
+	rep(i,0,sz(p)) area += cross(p[i], p[(i+1) % sz(p)]);
+	if (area < 0) reverse(all(p));
+	double best = 0, best2 = 0;
+	rep(i,0,sz(p)) rep(j,0,i) {
+		double len = sqrt(norm(p[i] - p[j]));
+		for (auto [l, r] : lineInPolygon(p, p[i], p[j])) best = max(best, (r - l) * len);
+		if (simpleVisible(p, i, j)) best2 = max(best2, (1 + extend(p, i, j) + extend(p, j, i)) * len);
+	}
+	assert(abs(best - best2) < 1e-9);
+}
+
 int main() {
 	int inside = 0, total = 0;
 	rep(it,0,60000) {
@@ -50,6 +114,7 @@ int main() {
 		rep(i,0,sz(p)) area += cross(p[i], p[(i+1) % sz(p)]);
 		if (sz(p) < 3 || !area) continue;
 		if (rand() % 2) reverse(all(p));
+		if (it % 4 == 0) testShortestPaths(p), testLongest(p);
 		rep(q,0,4) {
 			pt a = p[rand() % sz(p)], b = p[rand() % sz(p)];
 			if (rand() % 2) a = pt(rand() % c, rand() % c), b = pt(rand() % c, rand() % c);
