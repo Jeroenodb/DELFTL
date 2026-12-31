@@ -3,7 +3,7 @@
 * Date: 2024-03-21
 * License: CC0
 * Source: me
-* Description: Stresstest in python, expecting gen.py, ./brute and ./fast to be created. 
+* Description: Stresstest in python, expecting gen.py, ./slow and ./fast to be created. 
 * Runs random tests until it finds a difference, and stores the test in input.in. 
 * Run stress.py inside the working directory
 * Status: Works on linux.

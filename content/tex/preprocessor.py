@@ -67,6 +67,13 @@ def find_start_comment(source, start=None):
 
     return first
 
+def run_hash(source):
+    """Runs hash.py; returns the 2-character hash of every line and the final hash."""
+    p = subprocess.run([sys.executable, 'content/contest/hash.py'], input=source + '\n',
+                       stdout=subprocess.PIPE, encoding="utf-8", check=True)
+    *lines, total = p.stdout.rstrip('\n').split('\n')
+    return [line[:2] for line in lines], total
+
 def processwithcomments(caption, instream, outstream, listingslang):
     knowncommands = ['Author', 'Date', 'Description', 'Source', 'Time', 'Memory', 'License', 'Status', 'Usage', 'Details']
     requiredcommands = ['Author', 'Description']
@@ -145,14 +152,6 @@ def processwithcomments(caption, instream, outstream, listingslang):
         nsource = nsource.rstrip() + source[end:]
     nsource = nsource.strip()
 
-    if listingslang in ['C++', 'Java']:
-        hash_script = 'hash'
-        p = subprocess.Popen(['sh', 'content/contest/%s.sh' % hash_script], stdin=subprocess.PIPE, stdout=subprocess.PIPE, encoding="utf-8")
-        hsh, _ = p.communicate(nsource)
-        hsh = hsh.split(None, 1)[0]
-        hsh = hsh + ', '
-    else:
-        hsh = ''
     # Produce output
     out = []
     if warning:
@@ -172,7 +171,9 @@ def processwithcomments(caption, instream, outstream, listingslang):
         if includelist:
             out.append(r"\leftcaption{%s}" % pathescape(", ".join(includelist)))
         if nsource:
-            out.append(r"\rightcaption{%s%d lines}" % (hsh, len(nsource.split("\n"))))
+            hashes, total = run_hash(nsource)
+            out.append(r"\rightcaption{%s, %d lines}" % (total, len(hashes)))
+            out.append(r"\linehashes{%s}" % ",".join(hashes))
         langstr = ", language="+listingslang
         out.append(r"\begin{lstlisting}[caption={%s}%s]" % (pathescape(caption), langstr))
         out.append(nsource)
@@ -185,7 +186,13 @@ def processraw(caption, instream, outstream, listingslang = 'raw'):
     try:
         source = instream.read().strip()
         addref(caption, outstream)
-        print(r"\rightcaption{%d lines}" % len(source.split("\n")), file=outstream)
+        nlines = len(source.split("\n"))
+        if listingslang == 'raw':
+            print(r"\rightcaption{%d lines}" % nlines, file=outstream)
+        else:
+            hashes, total = run_hash(source)
+            print(r"\rightcaption{%s, %d lines}" % (total, nlines), file=outstream)
+            print(r"\linehashes{%s}" % ",".join(hashes), file=outstream)
         print(r"\begin{lstlisting}[language=%s,caption={%s}]" % (listingslang, pathescape(caption)), file=outstream)
         print(source, file=outstream)
         print(r"\end{lstlisting}", file=outstream)

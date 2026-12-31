@@ -1,0 +1,6 @@
+// VSCode: Run and Debug > C++ (GDB) > g++ build and debug
+// active file. This creates .vscode/tasks.json; add to "args":
+"-std=gnu++20", "-Wall", "-Wextra", "-Wconversion",
+"-Wfatal-errors", "-D_GLIBCXX_DEBUG",
+// Memory bugs in slow code: in a terminal, not the debugger
+g++ -std=gnu++20 -g -O1 -fsanitize=address,undefined a.cpp && ./a.out < in

@@ -221,6 +221,23 @@
 \lstset{aboveskip=3pt}
 \lstset{belowskip=2pt}
 
+% Print a 2-character hash of the code so far to the left of every line.
+% The preprocessor calls \linehashes{ab,cd,...} before each listing, and we
+% then abuse the line numbers of the listings package to typeset them.
+\newcounter{hashline}
+\newcommand{\linehashes}[1]{%
+	\setcounter{hashline}{0}%
+	\@for\@hash:=#1\do{%
+		\stepcounter{hashline}%
+		\expandafter\xdef\csname linehash@\arabic{hashline}\endcsname{\@hash}}%
+	\lstset{numbers=left,xleftmargin=2pt}%
+}
+\renewcommand{\thelstnumber}{\csname linehash@\arabic{lstnumber}\endcsname}
+% Keep hyperref link targets unique, since hashes can repeat.
+\AtBeginDocument{\def\theHlstnumber{\thelstlisting.\arabic{lstnumber}}}
+\lstset{numbersep=0.5pt}
+\lstset{numberstyle=\fontsize{5}{5}\selectfont\ttfamily\color{black!65}}
+
 \lstdefinelanguage{raw}{} % Raw language, no keywords.
 
 \setlength{\columnseprule}{0.5pt} % Multicol separation line with
@@ -274,6 +291,7 @@
 
 \newcommand{\kactlimport}[2][]{ % Using empty default parameter
 	\leftcaption{}\rightcaption{}
+	\lstset{numbers=none,xleftmargin=0pt}
 	\setboolean{hasdescription}{false}
 	\setboolean{hasusage}{false}
 	\setboolean{hastime}{false}
