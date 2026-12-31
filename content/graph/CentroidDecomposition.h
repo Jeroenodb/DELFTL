@@ -12,18 +12,18 @@
  */
 #pragma once
 
-vvi g; vi sz, done;
+vvi adj; vi sz, done;
 void solve(int r, int n) { // n: size of the component of r
 	int c = -1;
 	auto dfs = [&](auto&& f, int v, int p) -> int {
 		sz[v] = 1;
-		for (int u : g[v]) if (u != p && !done[u])
+		for (int u : adj[v]) if (u != p && !done[u])
 			sz[v] += f(f, u, v);
 		if (c < 0 && 2*sz[v] >= n) c = v;
 		return sz[v];
 	};
 	dfs(dfs, r, -1), done[c] = 1;
 	// handle the paths through c here (skip done vertices)
-	for (int u : g[c]) if (!done[u])
+	for (int u : adj[c]) if (!done[u])
 		solve(u, sz[u] < sz[c] ? sz[u] : n - sz[c]);
 }
