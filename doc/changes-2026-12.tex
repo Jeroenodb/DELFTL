@@ -61,6 +61,7 @@ Older printouts of these listings are out of date.
 \texttt{CirclePolygonIntersection} & \texttt{f30955} & \texttt{c7a9ae} & 17\,$\to$\,17 & Slightly more precise.\\
 \midrule\multicolumn{5}{@{}l}{\textbf{Rewritten, different use}}\\
 \texttt{BlockCutTree} & \texttt{b8b623} & \texttt{615dee} & 36\,$\to$\,28 & Stands alone, includes all vertices: \texttt{BiconnectedComponents} (32 lines) is no longer printed. Call \texttt{BlockCut bc(n, es)}.\\
+\texttt{SegmentTree} & \texttt{0f4bdb} & \texttt{1480eb} & 19\,$\to$\,19 & Easier to change: \texttt{T} is a struct, and its default value is the empty range. \texttt{unit} and \texttt{def} are gone. Use \texttt{update(i, \{x\})} and \texttt{query(l, r).mx}.\\
 \midrule\multicolumn{5}{@{}l}{\textbf{Shorter or simpler, same use}}\\
 \texttt{LinkCutTree} & \texttt{b53f53} & \texttt{449b27} & 96\,$\to$\,85 & Three similar blocks became one loop. The description says how to do path queries, rerooting and LCA.\\
 \texttt{MinCostMaxFlow} & \texttt{58385b} & \texttt{a16461} & 79\,$\to$\,74 & A bit slower on dense graphs. Normal \texttt{priority\_queue}, no pbds. Call \texttt{maxflow} once per object.\\
@@ -707,7 +708,6 @@ Things you might change quickly during a contest, that compile but give wrong an
 \texttt{IntervalContainer} & \texttt{pii} to \texttt{pair<ll,ll>} & \texttt{(int\&)it->second = L} writes only half of the number. Change that cast too.\\
 \texttt{FastSubsetTransform} & \texttt{int} to \texttt{ll} & \texttt{pii} silently cut off the values. Fixed: it is now \texttt{pair}.\\
 \texttt{GlobalMinCut} & \texttt{int} to \texttt{ll} & \texttt{INT\_MIN} is no longer low enough. Change \texttt{INT\_MIN} and \texttt{INT\_MAX} too.\\
-\texttt{SegmentTree} & Sum with \texttt{def} = 1 & Inner nodes are also 1: five ones gave 3. Use \texttt{update}.\\
 \texttt{SegmentTree} & Walking down from \texttt{s[1]} & Leaves are in the wrong order unless $n$ is a power of 2.\\
 \texttt{LazySegmentTree} & Reading \texttt{seg[i].v} after an update & Old value. Use \texttt{get(i,i+1)}.\\
 \texttt{RMQ} & \texttt{min} to sum & The two ranges overlap, so some elements count twice.\\
