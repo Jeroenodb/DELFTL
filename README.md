@@ -54,7 +54,8 @@ was added, a description of the algorithm, its testing status, and preferably al
 source, license and time complexity.
 
 kactl.pdf is to be kept to 25 pages + cover page.
-Occasionally the generated kactl.pdf is committed to the repo for convenience, but not too often because it makes git operations slower.
+The latest kactl.pdf is kept in the repo, so nobody has to build it. Commit it when the content changes, but not too often because it makes git operations slower.
+`TCRSegfaultgoBRRRR-2025-08-27.pdf` is the version from just before the 2025 World Finals.
 
 ## Testing
 
@@ -64,8 +65,6 @@ that compare output to a more naive algorithm for a large amount of randomly gen
 Run `make test` to run all stress tests in parallel, or `./doc/scripts/run-all.sh graph/HLD`
 for a subset. `make test-compiles` checks that every header compiles below the template.
 These tests live in the `stress-tests` directory, and are run with CI on every commit. The CI also verifies that all headers compile (except for an exclude list in `docs/scripts/skip_headers`) and that the latex compiles.
-
-`old-unit-tests` contains a couple of broken unit tests, last touched about ten years ago.
 
 ## License
 
