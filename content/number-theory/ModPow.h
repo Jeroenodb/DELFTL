@@ -3,7 +3,7 @@
  * Date: 2019-04-24
  * License: CC0
  * Source: folklore
- * Description:
+ * Description: Needs $|b|, mod \le 3 \cdot 10^9$, so reduce $b$ first. For larger mod, see ModMulLL.h.
  * Status: tested
  */
 #pragma once

@@ -4,6 +4,8 @@
  * License: CC0
  * Source: folklore
  * Description: Zero-indexed max-tree. Bounds are inclusive to the left and exclusive to the right. Can be changed by modifying T, f and unit.
+ * Only use \texttt{def} if f(def, def) = def, so not for sums.
+ * To walk down from \texttt{s[1]}, n must be a power of 2.
  * Time: O(\log N)
  * Status: stress-tested
  */

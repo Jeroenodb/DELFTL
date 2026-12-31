@@ -28,11 +28,11 @@ ll sqrt(ll a, ll p) {
 	for (;; r = m) {
 		ll t = b;
 		for (m = 0; m < r && t != 1; ++m)
-			t = t * t % p;
+			t = modmul(t, t, p);
 		if (m == 0) return x;
 		ll gs = modpow(g, 1LL << (r - m - 1), p);
-		g = gs * gs % p;
-		x = x * gs % p;
-		b = b * g % p;
+		g = modmul(gs, gs, p);
+		x = modmul(x, gs, p);
+		b = modmul(b, g, p);
 	}
 }

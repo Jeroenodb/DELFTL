@@ -6,6 +6,7 @@
  * Description: Segment tree which can do x[i] := x[i]*a + b on a range, and range sum
  * Can be changed to other things.
  * Can be used as is for range set, range add, and range sum by using a=0,b=v, and a=1,b=v updates.
+ * Only use \texttt{seg[i].v} before \texttt{build()}, after that it can be out of date: use \texttt{get(i,i+1)}.
  * Time: O(\log N) for all operations, O(n) build time.
  * Usage: segtree seg(n); for(int i=0;i<n;++i) seg[i].v = {a[i],1}; seg.build(); seg.update(l,r,{1,1}), seg.get(l,r);
  * Status: Accepted on CSES range add, range set, range sum.

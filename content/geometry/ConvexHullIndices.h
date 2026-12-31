@@ -8,6 +8,7 @@
  * returned once, in sorted order.
  * For only the corners, use \texttt{<= 0}. Then duplicates are allowed (one arbitrary
  * index per corner), unless all points are equal.
+ * The other hull functions need a hull with only the corners.
  * Time: O(n \log n)
  * Status: stress-tested
  */

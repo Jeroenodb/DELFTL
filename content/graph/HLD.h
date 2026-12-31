@@ -12,6 +12,7 @@
  * Takes as input the full adjacency list. VALS\_EDGES being true means that
  * values are stored in the edges, as opposed to the nodes. All values
  * start at 0. Root must be 0.
+ * For other start values, set \texttt{tree[pos[v]].v} and call \texttt{tree.build()}.
  * Time: O((\log N)^2)
  * Status: stress-tested against old HLD
  */

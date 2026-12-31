@@ -18,7 +18,7 @@
 {\huge\bfseries\color{accent} Reference document: what changed}\\[3pt]
 {\large Segfault go BRRRR \textperiodcentered{} 31 December 2026}
 
-\textbf{Reprint before the next contest.} 26 listings have different code, 11 of them because of bugs. Three of those did not compile at all. Page 3 and further explain the bug fixes, with the changed lines. The document is still 25 pages plus cover.
+\textbf{Reprint before the next contest.} 29 listings have different code, 12 of them because of bugs. Three of those did not compile at all. From page~\pageref{bugs}, the bug fixes are explained with the changed lines, and from page~\pageref{simp} the code that became shorter or simpler. Page~\pageref{gotcha} lists easy changes to the code that go wrong. The document is still 25 pages plus cover.
 
 \section{Finding typos: a hash for every line}
 Every line of code now has a small 2-character hash in front of it: the hash of all code from the start of the listing up to and including that line. \texttt{hash.py} (7 lines, replaces \texttt{hash.sh}) prints your own code in the same format:
@@ -53,6 +53,7 @@ Older printouts of these listings are out of date.
 \texttt{BumpAllocatorSTL} & \texttt{bb66d4} & \texttt{3f11a8} & 14\,$\to$\,15 & Copying or swapping vectors did not compile in C++20.\\
 \texttt{RungeKutta} & \texttt{c07f01} & \texttt{72bf2b} & 6\,$\to$\,6 & Now accepts lambdas.\\
 \texttt{sphericalDistance} & \texttt{611f07} & \texttt{80b54c} & 8\,$\to$\,8 & Could return NaN for opposite points.\\
+\texttt{ModSqrt} & \texttt{19a793} & \texttt{58060a} & 24\,$\to$\,24 & Looped forever for primes above about $3\cdot10^9$.\\
 \midrule\multicolumn{5}{@{}l}{\textbf{New version from KACTL}}\\
 \texttt{WeightedMatching} & \texttt{1e0fe9} & \texttt{8f41c7} & 31\,$\to$\,24 & Shorter, supports \texttt{ll}. Call \texttt{weightedMatching(C)} instead of \texttt{hungarian(a)}.\\
 \texttt{MaximumClique} & \texttt{f7c0bc} & \texttt{e1dece} & 49\,$\to$\,32 & Shorter and faster. Call \texttt{maxClique(g)}; there is no struct any more.\\
@@ -70,18 +71,21 @@ Older printouts of these listings are out of date.
 \texttt{ManhattanMST} & \texttt{df6f59} & \texttt{69ebc8} & 23\,$\to$\,22 & Uses \texttt{pt} instead of \texttt{Point}.\\
 \texttt{FastDelaunay} & \texttt{eefdf5} & \texttt{334dc8} & 88\,$\to$\,88 & Uses \texttt{pt} instead of \texttt{Point}. Set PT and G to \texttt{ll}.\\
 \texttt{template} & \texttt{038de1} & \texttt{3f75cb} & 17\,$\to$\,15 & Debug print moved out, to the optional \texttt{debug.h}.\\
+\midrule\multicolumn{5}{@{}l}{\textbf{Other}}\\
+\texttt{ConvexHull} & \texttt{c94c1f} & \texttt{72be64} & 12\,$\to$\,12 & Larger array, needed if you change it to keep the points on the edges. The description says how. Old printouts are still correct for the normal hull.\\
+\texttt{FastSubsetTransform} & \texttt{464cf3} & \texttt{d27d6e} & 16\,$\to$\,16 & Now also correct if you change \texttt{int} to \texttt{ll}. Old printouts are still correct for \texttt{int}.\\
 \bottomrule
 \end{longtable}}
 
-\textbf{New:} \texttt{hash.py}, \texttt{tasks.json} and \texttt{debug.h} (\texttt{DEB(x)}, optional). \textbf{Removed:} \texttt{hash.sh}, \texttt{.bashrc} and \texttt{Point.h}, which no printed code uses any more.
+\textbf{New:} \texttt{hash.py}, \texttt{tasks.json}, \texttt{debug.h} (\texttt{DEB(x)}, optional) and \texttt{ConvexHullIndices}, which returns indices and includes the points on the edges. The points must be distinct. \textbf{Removed:} \texttt{hash.sh}, \texttt{.bashrc} and \texttt{Point.h}, which no printed code uses any more.
 
 \section{Changed text}
 \textbf{Wrong formulas corrected:} signs in the characteristic polynomial of a recurrence, the mean of a sum of normal distributions, stationary and limit distribution of Markov chains, sums of powers, and the missing Taylor step in Newton's method. Four number theory sections were printed twice; the copy in the mathematics chapter is gone.
 
-\textbf{Same code, better description, usage or includes:} \texttt{BiconnectedComponents}, \texttt{BranchAndBound}, \texttt{CircleTangents}, \texttt{ConvolutionFFT}, \texttt{ExtremeVertex}, \texttt{Factor}, \texttt{GomoryHu}, \texttt{MoQueries}, \texttt{MoTree}, \texttt{ModSqrt}, \texttt{NumberTheoreticTransform}, \texttt{OnSegment}, \texttt{SIMD}, \texttt{SegmentDistance}, \texttt{SegmentIntersection}, \texttt{lineIntersection}, \texttt{sideOf}, \texttt{stress}.
+\textbf{Same code, better description, usage or includes:} \texttt{BiconnectedComponents}, \texttt{BranchAndBound}, \texttt{CircleTangents}, \texttt{ConvolutionFFT}, \texttt{ExtremeVertex}, \texttt{Factor}, \texttt{GomoryHu}, \texttt{MoQueries}, \texttt{MoTree}, \texttt{NumberTheoreticTransform}, \texttt{OnSegment}, \texttt{SIMD}, \texttt{SegmentDistance}, \texttt{SegmentIntersection}, \texttt{lineIntersection}, \texttt{sideOf}, \texttt{stress}.
 
 \section{Tests}
-All 156 tests pass, and every header with runnable code now has one. At the start, 53 of 86 passed; many did not compile, and some tested a pasted copy instead of the real code. \texttt{make test} runs everything, and \texttt{./doc/scripts/run-all.sh graph/HLD} runs a selection. \texttt{make test-compiles} checks that the headers compile.
+All 157 tests pass, and every header with runnable code now has one. At the start, 53 of 86 passed; many did not compile, and some tested a pasted copy instead of the real code. \texttt{make test} runs everything, and \texttt{./doc/scripts/run-all.sh graph/HLD} runs a selection. \texttt{make test-compiles} checks that the headers compile.
 
 \section{Not changed}
 \begin{itemize}
@@ -90,11 +94,11 @@ All 156 tests pass, and every header with runnable code now has one. At the star
 \item \texttt{NumberTheoreticTransform} defines its own \texttt{mod}, so leave out the one from \texttt{ModPow}. This is now documented.
 \item \texttt{FastInput} overflows an \texttt{int} for values close to $2^{31}$. The result is right in practice, but the sanitizer complains.
 \item \texttt{SIMD}: the example dot product only works if the products are not negative. The listing now says so.
-\item \texttt{ModSqrt}, \texttt{Factor} and the rest of the listings not mentioned here keep the same code. They pass their tests.
+\item \texttt{Factor} and the rest of the listings not mentioned here keep the same code. They pass their tests.
 \item Two small KACTL updates were skipped: \texttt{mt19937} instead of \texttt{rand()} in \texttt{GeneralMatching} (no benefit on Linux), and a change in \texttt{NumberTheoreticTransform} that only avoids a compiler warning.
 \end{itemize}
 
-\clearpage\section{The bug fixes in depth}
+\clearpage\section{The bug fixes in depth}\label{bugs}
 Red lines were removed, green lines were added. Changes to comments at the top and to includes are left out. The old code is the last version before these changes.
 \subsection*{ClosestPair}
 \textbf{Problem.} The code kept the best pair with \texttt{min} on a \texttt{pair<ll, pair<pt,pt>{}>}. Comparing two pairs also compares the points, and \texttt{pt} (a \texttt{complex}) has no \texttt{<}, so this never compiled. The distance was also stored as \texttt{ll}. With \texttt{double} coordinates, all distances below 1 would have been rounded to 0.
@@ -351,4 +355,346 @@ The new version matches an exact brute force on random cases, including parallel
 +	return radius*2*asin(min(1., d/2));
  }
 \end{lstlisting}
+\subsection*{ModSqrt}
+\textbf{Problem.} It uses the 64-bit \texttt{modpow}, but multiplied with a normal \texttt{*} in the loop. For large primes that overflows, and it then loops forever: with $p = 8589934609$ and $p \approx 2.3\cdot10^{18}$ it never finished. Only $p \equiv 1 \pmod 4$ reaches that loop, so it did not always go wrong.
+
+\textbf{Fix.} Use \texttt{modmul} there too. It now works for all $p$ up to $7.2\cdot10^{18}$.
+\begin{lstlisting}
+-			t = t * t % p;
++			t = modmul(t, t, p);
+...
+-		g = gs * gs % p;
+-		x = x * gs % p;
+-		b = b * g % p;
++		g = modmul(gs, gs, p);
++		x = modmul(x, gs, p);
++		b = modmul(b, g, p);
+\end{lstlisting}
+\clearpage\section{Shorter and simpler code in depth}\label{simp}
+These listings had no bug, and you use them in the same way. The goal was less to type, or fewer places to make a typo. Things that would only save a little and make the code harder to understand were left alone. The stress tests cover all of them. \texttt{HalfplaneIntersection}, \texttt{HLD} and \texttt{PolyRootsMod} also became simpler; they are in the previous chapter.
+\subsection*{BlockCutTree {\normalfont\normalsize\color{black!55}(36 to 24 lines)}}
+\textbf{Before.} For every block, the code collected all its vertices in \texttt{biv} and counted per vertex in how many blocks it is (\texttt{cnt}). Afterwards it split each \texttt{biv[i]} into cut vertices and other vertices with \texttt{partition}, added the tree edges, and erased the cut vertices from \texttt{biv[i]} again.
+
+\textbf{Now.} Each vertex first stores its blocks in \texttt{tree[w]}. The size of that list is the count: with one block, \texttt{v} is not a cut vertex, so it moves to \texttt{biv} and its list is cleared. With more, \texttt{v} is a cut vertex, and only the edges back from the blocks still have to be added. That makes \texttt{cnt}, \texttt{partition} and \texttt{erase} unnecessary, as well as the members \texttt{T}, \texttt{n} and \texttt{es}.
+
+\textbf{Same use.} \texttt{tree}, \texttt{bie}, \texttt{biv} and \texttt{bid} mean the same as before.
+\begin{lstlisting}
+ struct blockcut {
+-	int T=-1,n;
+-	vector<array<int,2>> es;
+ 	vvi tree, bie, biv;
+-	vi cnt,bid;
+-	blockcut(int n, auto& es) : n(n), es(es),tree(n),cnt(n),bid(n,-1) {
++	vi bid;
++	blockcut(int n, auto& es) : tree(n), bid(n,-1) {
+ 		ed.assign(n,{});
+...
+ 		bicomps([&](vi id) {
+-			tree.eb(), biv.eb();
+-			bie.eb(id), T++;
+-			for(int i : id) {
+-				for(int w : es[i]) if(bid[w]!=T) {
+-					cnt[w]++, bid[w]=T;
+-					biv.back().eb(w);
+-				}
+-			}
++			int T = sz(bie);
++			bie.eb(id);
++			for(int i : id) for(int w : es[i])
++				if(bid[w]!=T) bid[w]=T, tree[w].eb(T+n);
+ 		});
+-		rep(i,0,sz(bie)) {
+-			vi& b = biv[i];
+-			int k = partition(all(b), [&](int j) {
+-				return cnt[j]==1;})-begin(b);
+-			rep(j,k,sz(b)) {
+-				int u = b[j];
+-				tree[u].eb(i+n);
+-				tree[i+n].eb(u);
+-			}
+-			b.erase(k+all(b));
++		biv.resize(sz(bie)), tree.resize(n+sz(bie));
++		rep(v,0,n) {
++			if(sz(tree[v])==1) biv[bid[v]].eb(v), tree[v].clear();
++			for(int b : tree[v]) tree[b].eb(v);
+ 		}
+ 	}
+\end{lstlisting}
+\subsection*{LinkCutTree {\normalfont\normalsize\color{black!55}(96 to 85 lines)}}
+\textbf{access.} The old code cut off the right child of \texttt{u} first, and then did nearly the same again for every path above it. The loop now treats all paths equally: splay \texttt{u}, make its right child a separate path, and put the path we came from (\texttt{last}) in its place. In the first round \texttt{last} is 0, which is exactly the special case from before.
+
+\textbf{makeRoot.} After \texttt{access} and \texttt{splay}, the tree of \texttt{u} contains precisely the path from the root to \texttt{u}. Making \texttt{u} the root means reversing that path, so one \texttt{flip} is enough. The old code cut the rest of the path off, flipped it and attached it again as a separate path.
+\begin{lstlisting}
+ 		u->splay();
+-		if(u->c[0]) {
+-			u->c[0]->p = 0;
+-			u->c[0]->flip ^= 1;
+-			u->c[0]->pp = u;
+-			u->c[0] = 0;
+-			u->fix();
+-		}
++		u->flip ^= 1;
+ 	}
+ 	Node* access(Node* u) { /// Move u to root aux tree. Return the root of the root aux tree.
+-		u->splay();
+-		if(u->c[1]) {
+-            u->c[1]->p=0;
+-            u->c[1]->pp=u;
+-            u->c[1]=0;
+-            u->fix();
+-        }
+-		while (Node* pp = u->pp) {
+-			pp->splay(); u->pp = 0;
+-			if (pp->c[1]) {
+-				pp->c[1]->p = 0; pp->c[1]->pp = pp; }
+-			pp->c[1] = u; pp->fix(); u = pp;
++		Node* last = 0;
++		for (; u; u = u->pp) {
++			u->splay();
++			if (u->c[1]) u->c[1]->p = 0, u->c[1]->pp = u;
++			u->c[1] = last; u->fix();
++			if (last) last->pp = 0;
++			last = u;
+ 		}
+-		return u;
++		return last;
+ 	}
+\end{lstlisting}
+\subsection*{MinCostMaxFlow {\normalfont\normalsize\color{black!55}(79 to 74 lines)}}
+\textbf{Before.} Dijkstra used the \texttt{priority\_queue} from pbds, which can change the distance of an element that is already in the queue. That needs an iterator per vertex, a second case, and an extra include.
+
+\textbf{Now.} It is the Dijkstra that everybody knows: push the vertex again with its new distance, and skip it if it was already handled (\texttt{seen}).
+
+\textbf{Cost.} The queue can contain a vertex several times, so it is a bit slower on dense graphs. The complexity is the same.
+
+\textbf{Description.} It now says to call \texttt{maxflow} only once per object. That is not a new limitation.
+\begin{lstlisting}
+-// #include <bits/extc++.h> /// include-line, keep-include
+ const ll INF = numeric_limits<ll>::max() / 4;
+...
+-		__gnu_pbds::priority_queue<pair<ll, int>> q;
+-		vector<decltype(q)::point_iterator> its(N);
++		priority_queue<pair<ll, int>> q;
+ 		q.push({ 0, s });
+...
+ 			s = q.top().second; q.pop();
++			if (seen[s]) continue;
+ 			seen[s] = 1; di = dist[s] + pi[s];
+...
+ 					par[e.to] = &e;
+-					if (its[e.to] == q.end())
+-						its[e.to] = q.push({ -dist[e.to], e.to });
+-					else
+-						q.modify(its[e.to], { -dist[e.to], e.to });
++					q.push({ -val, e.to });
+ 				}
+\end{lstlisting}
+\subsection*{MatrixInverse and MatrixInverse-mod {\normalfont\normalsize\color{black!55}(35 to 30 and 37 to 32 lines)}}
+\textbf{Before.} The first pass removed column $i$ only from the rows below row $i$. A second pass, backwards, then did the rows above it.
+
+\textbf{Now.} The first pass removes column $i$ from all other rows at once (\texttt{j != i}), so the second pass is gone.
+
+\textbf{Cost.} 10--20\% slower, still $O(n^3)$. The diff shows the version with doubles; the change in \texttt{MatrixInverse-mod} is the same.
+\begin{lstlisting}
+ 		double v = A[i][i];
+-		rep(j,i+1,n) {
++		rep(j,0,n) if (j != i) {
+ 			double f = A[j][i] / v;
+...
+-	/// forget A at this point, just eliminate tmp backward
+-	for (int i = n-1; i > 0; --i) rep(j,0,i) {
+-		double v = A[j][i];
+-		rep(k,0,n) tmp[j][k] -= v*tmp[i][k];
+-	}
+ 	rep(i,0,n) rep(j,0,n) A[col[i]][col[j]] = tmp[i][j];
+\end{lstlisting}
+\subsection*{MinPlusConvolution {\normalfont\normalsize\color{black!55}(33 to 30 lines)}}
+The compiler lets you read and write a \texttt{\_\_m256i} like a normal variable, so the load and store intrinsics are not needed. \texttt{c} is now a reference to the place in \texttt{C}, and assigning to it stores the result. Only the add, min and set intrinsics are left. The algorithm is the same.
+\begin{lstlisting}
+         rep(bi, bl, bl+4){
+-            V b = _mm256_load_si256((V*)B + bi);
++            V b = ((V*)B)[bi];
+             rep(ci, cl, cl+3){
+-                V ad = _mm256_set1_epi32(A[32 + ci - bi]);
+-                V sum = _mm256_add_epi32(b, ad);
+-                V c = _mm256_load_si256((V*)C + ci);
+-                V mn = _mm256_min_epi32(c, sum); // _min_epu32 for unsigned ints
+-                _mm256_store_si256((V*)C + ci, mn);
++                V &c = ((V*)C)[ci], a = _mm256_set1_epi32(A[32 + ci - bi]);
++                c = _mm256_min_epi32(c, _mm256_add_epi32(a, b)); // _min_epu32 for unsigned ints
+             }
+\end{lstlisting}
+\subsection*{PowerseriesInverse {\normalfont\normalsize\color{black!55}(12 to 13 lines)}}
+One line longer, but with less to get wrong. The step is still Newton's method, $b \leftarrow b\,(2 - ab) \bmod x^i$.
+\begin{itemize}
+\item \texttt{a} is made long enough once, so the \texttt{min} calls that guarded the end of the vectors are gone.
+\item \texttt{i} is now the number of correct terms after the round, instead of before it.
+\item The constant term of $ab$ is always 1, so that of $2-ab$ is too. \texttt{k[0] = 1} says so directly, instead of \texttt{k[0]-=2} hidden in the start of a loop.
+\end{itemize}
+\begin{lstlisting}
+ vl inverse(vl a, int n){
+-    vl b = {modpow(a[0],mod-2)}, m, k;
+-    for (int i=1, j; i<n; i*=2){
+-        m = vl(a.begin(),begin(a) + min(sz(a),i*2));
+-        k = conv(m,b);
+-        for (j=0, k[0]-=2; j<sz(k); ++j) k[j] = (mod-k[j])%mod;
++    vl b = {modpow(a[0],mod-2)};
++    a.resize(2*n);
++    for (int i=2; i<2*n; i*=2){
++        vl k = conv(vl(a.begin(),a.begin()+i),b);
++        for (ll& x : k) x = (mod-x)%mod;
++        k[0] = 1; // k = 2 - a*b
+         b = conv(k,b);
+-        b.resize(min(i*2,n));
++        b.resize(i);
+     }
+\end{lstlisting}
+\subsection*{PowerseriesLog {\normalfont\normalsize\color{black!55}(18 to 17 lines)}}
+$\ln a = \int a'/a$, now written as one expression instead of four temporary vectors.
+\begin{lstlisting}
+ vl polylog(vl a, int n){
+-    vl ad = deriv(a), ai = inverse(a,n),
+-        f = conv(ad,ai), i = integrate(f);
+-    i.resize(n);
+-    return i;
++    a = integrate(conv(deriv(a),inverse(a,n)));
++    a.resize(n);
++    return a;
+\end{lstlisting}
+\subsection*{GeoBoilerplate {\normalfont\normalsize\color{black!55}(18 lines, but shorter ones)}}
+\texttt{ccw} no longer needs two variables, and \texttt{norm} is the inner product of \texttt{p} with itself.
+\begin{lstlisting}
+ auto sgn(const G& a) {return (a>0)-(a<0);}
+-auto ccw(pt p1, pt p2, pt p3) {auto u = p2-p1, v = p3-p2;return cross(u,v);}
++auto ccw(pt p1, pt p2, pt p3) {return cross(p2-p1,p3-p2);}
+ auto in(pt p1, pt p2) {return (G)p1.X*p2.X+(G)p1.Y*p2.Y;}
+-auto norm(pt p) {return (G)p.X*p.X+(G)p.Y*p.Y;}
++auto norm(pt p) {return in(p,p);}
+ bool comp(const pt& a, const pt& b) { return a.X<b.X or (a.X==b.X and a.Y < b.Y);}
+\end{lstlisting}
+\subsection*{ManhattanMST {\normalfont\normalsize\color{black!55}(23 to 22 lines)}}
+This listing and \texttt{FastDelaunay} were the last printed ones that used \texttt{Point.h}. With \texttt{pt} from \texttt{GeoBoilerplate}, there is one point type to type over and to remember, and \texttt{Point.h} is no longer printed.
+\begin{itemize}
+\item The sorting condition $x_i - x_j < y_j - y_i$ is the same as $x_i + y_i < x_j + y_j$: sort by $x+y$.
+\item You cannot assign to \texttt{p.X}, because it is a function call (\texttt{real()}). That is why the last line creates new points.
+\end{itemize}
+\begin{lstlisting}
+-typedef Point<int> P;
+-vector<array<int, 3>> manhattanMST(vector<P> ps) {
++vector<array<int, 3>> manhattanMST(vector<pt> ps) {
+ 	vi id(sz(ps));
+...
+ 		sort(all(id), [&](int i, int j) {
+-		     return (ps[i]-ps[j]).x < (ps[j]-ps[i]).y;});
+-		map<int, int> sweep;
++		     return ps[i].X+ps[i].Y < ps[j].X+ps[j].Y;});
++		map<G, int> sweep;
+ 		for (int i : id) {
+-			for (auto it = sweep.lower_bound(-ps[i].y);
++			for (auto it = sweep.lower_bound(-ps[i].Y);
+ 				        it != sweep.end(); sweep.erase(it++)) {
+ 				int j = it->second;
+-				P d = ps[i] - ps[j];
+-				if (d.y > d.x) break;
+-				edges.push_back({d.y + d.x, i, j});
++				pt d = ps[i] - ps[j];
++				if (d.Y > d.X) break;
++				edges.push_back({int(d.Y + d.X), i, j});
+ 			}
+-			sweep[-ps[i].y] = i;
++			sweep[-ps[i].Y] = i;
+ 		}
+-		for (P& p : ps) if (k & 1) p.x = -p.x; else swap(p.x, p.y);
++		for (pt& p : ps) p = k & 1 ? pt(-p.X, p.Y) : pt(p.Y, p.X);
+ 	}
+\end{lstlisting}
+\subsection*{FastDelaunay {\normalfont\normalsize\color{black!55}(88 lines, without Point.h)}}
+Only the notation changed. \texttt{a.cross(b,c)} became \texttt{ccw(a,b,c)}, which has the same value, and \texttt{p.dist2()} became \texttt{norm(p)}. Sorting needs \texttt{comp}, as \texttt{pt} has no \texttt{<}. Set PT and G to \texttt{ll}.
+\begin{lstlisting}
+-typedef Point<ll> P;
++typedef pt P; // needs PT = G = ll
+ typedef struct Quad* Q;
+...
+ bool circ(P p, P a, P b, P c) { // is p in the circumcircle?
+-	lll p2 = p.dist2(), A = a.dist2()-p2,
+-	    B = b.dist2()-p2, C = c.dist2()-p2;
+-	return p.cross(a,b)*C + p.cross(b,c)*A + p.cross(c,a)*B > 0;
++	lll p2 = norm(p), A = norm(a)-p2,
++	    B = norm(b)-p2, C = norm(c)-p2;
++	return ccw(p,a,b)*C + ccw(p,b,c)*A + ccw(p,c,a)*B > 0;
+ }
+...
+ 		splice(a->r(), b);
+-		auto side = s[0].cross(s[1], s[2]);
++		auto side = ccw(s[0], s[1], s[2]);
+ 		Q c = side ? connect(b, a) : 0;
+...
+ #define H(e) e->F(), e->p
+-#define valid(e) (e->F().cross(H(base)) > 0)
++#define valid(e) (ccw(e->F(), H(base)) > 0)
+ 	Q A, B, ra, rb;
+...
+ 	tie(B, rb) = rec({sz(s) - half + all(s)});
+-	while ((B->p.cross(H(A)) < 0 && (A = A->next())) ||
+-	       (A->p.cross(H(B)) > 0 && (B = B->r()->o)));
++	while ((ccw(B->p, H(A)) < 0 && (A = A->next())) ||
++	       (ccw(A->p, H(B)) > 0 && (B = B->r()->o)));
+ 	Q base = connect(B->r(), A);
+...
+ vector<P> triangulate(vector<P> pts) {
+-	sort(all(pts));  assert(unique(all(pts)) == pts.end());
++	sort(all(pts), comp);  assert(unique(all(pts)) == pts.end());
+ 	if (sz(pts) < 2) return {};
+...
+ 	int qi = 0;
+-	while (e->o->F().cross(e->F(), e->p) < 0) e = e->o;
++	while (ccw(e->o->F(), e->F(), e->p) < 0) e = e->o;
+ #define ADD { Q c = e; do { c->mark = 1; pts.push_back(c->p); \
+\end{lstlisting}
+\subsection*{template {\normalfont\normalsize\color{black!55}(17 to 15 lines)}}
+The \texttt{debug} macro is gone, so there is less to type at the start of a contest. If you want one, \texttt{debug.h} has \texttt{DEB(x)}, which also prints nested containers and pairs.
+\begin{lstlisting}
+ #define sz(x) (int)(x).size()
+-#define debug(a) cerr << "(" << #a << ": " << a << ")\n";
+ typedef long long ll;
+\end{lstlisting}
+\subsection*{New versions from KACTL}
+These two were replaced completely, so a diff would not help. See the reference for the code. \textbf{Both are called differently now.}
+
+\textbf{\texttt{WeightedMatching}} (31 to 24 lines). Still the Hungarian algorithm in $O(N^2M)$, but counting from 0, without the dummy row and column. It only stores a potential for the right side. It works for any number type, so also for costs that do not fit in an \texttt{int}.
+\begin{lstlisting}
+-auto [cost, match] = hungarian(a);        // vector<vi>, int only
++auto [cost, match] = weightedMatching(C); // C must be a variable, e.g. vector<vector<ll>>
+\end{lstlisting}
+\textbf{\texttt{MaximumClique}} (49 to 32 lines). Both versions colour the remaining vertices greedily: a clique has at most one vertex of each colour, so with too few colours left the search can stop. The new one stores sets of vertices as a \texttt{bitset}, which makes the colouring fast and short. It orders the vertices only once, at the start, so the tuning constants and the bookkeeping per level are gone.
+\begin{lstlisting}
+-vi clique = Maxclique(g).maxClique();
++vi clique = maxClique(g);                 // g: vector<bitset<200>>, as before
+\end{lstlisting}
+
+\clearpage\section{Easy changes that go wrong}\label{gotcha}
+Things you might change quickly during a contest, that compile but give wrong answers. The reference now warns about them in the descriptions.
+{\small
+\begin{longtable}{@{}l@{\hspace{9pt}}>{\raggedright\arraybackslash}p{5.2cm}@{\hspace{9pt}}>{\raggedright\arraybackslash}p{7.2cm}@{}}
+\toprule Listing & Change or use & What happens, and what to do\\ \endhead\midrule
+\texttt{ConvexHull} & \texttt{< 0}, to keep the points on edges & Too small array (fixed), and points twice if all are collinear. Return the first \texttt{min(t, sz(pts))} points.\\
+\texttt{ExtremeVertex} & A hull with points on the edges & Sometimes a wrong vertex. \texttt{HullDiameter} also goes wrong. Use a hull with only the corners.\\
+\texttt{IntervalContainer} & \texttt{pii} to \texttt{pair<ll,ll>} & \texttt{(int\&)it->second = L} writes only half of the number. Change that cast too.\\
+\texttt{FastSubsetTransform} & \texttt{int} to \texttt{ll} & \texttt{pii} silently cut off the values. Fixed: it is now \texttt{pair}.\\
+\texttt{GlobalMinCut} & \texttt{int} to \texttt{ll} & \texttt{INT\_MIN} is no longer low enough. Change \texttt{INT\_MIN} and \texttt{INT\_MAX} too.\\
+\texttt{SegmentTree} & Sum with \texttt{def} = 1 & Inner nodes are also 1: five ones gave 3. Use \texttt{update}.\\
+\texttt{SegmentTree} & Walking down from \texttt{s[1]} & Leaves are in the wrong order unless $n$ is a power of 2.\\
+\texttt{LazySegmentTree} & Reading \texttt{seg[i].v} after an update & Old value. Use \texttt{get(i,i+1)}.\\
+\texttt{RMQ} & \texttt{min} to sum & The two ranges overlap, so some elements count twice.\\
+\texttt{OrderStatisticTree} & \texttt{less\_equal} as multiset & \texttt{erase} and \texttt{find} do not find anything. Store pairs (value, id).\\
+\texttt{BinaryLifting} & Functional graph, many steps & Steps of $2\cdot$\texttt{sz(P)} and more can be cut off. Make \texttt{d} larger.\\
+\texttt{SuffixArray} & \texttt{vector<int>} with large values & Out of bounds. Values must be in $[1, \texttt{lim})$.\\
+\texttt{ManhattanMST} & Coordinates up to $10^9$ & The distance overflows the \texttt{int} in the result. Use \texttt{ll}.\\
+\texttt{ModPow} & \texttt{b} not reduced, or a large \texttt{mod} & \texttt{b*b} overflows above $3\cdot10^9$. Reduce \texttt{b} first.\\
+\texttt{GoldenSectionSearch} & Large interval or small \texttt{eps} & Loops forever, e.g.\ on $[0, 10^{10}]$. Use a larger \texttt{eps}.\\
+\texttt{FastInput} & Reading until the end of the input & Loops forever.\\
+\bottomrule
+\end{longtable}}
+
+\textbf{Tested and fine:} the instructions in the reference for \texttt{>=0} in \texttt{HalfplaneIntersection}, tangents with \texttt{ExtremeVertex}, the other direction in \texttt{TernarySearch}, and OR and XOR in \texttt{FastSubsetTransform}. Keeping path sums in \texttt{fix()} of \texttt{LinkCutTree} also works.
 \end{document}

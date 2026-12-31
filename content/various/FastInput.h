@@ -4,6 +4,7 @@
  * Source: Own work
  * Description: Read an integer from stdin. Usage requires your program to pipe in
  * input from file.
+ * Reading past the end of the input loops forever.
  * Usage: ./a.out < input.txt
  * Time: About 5x as fast as cin/scanf.
  * Status: tested on SPOJ INTEST, unit tested

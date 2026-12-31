@@ -8,6 +8,7 @@
  * maximum. The maximum error in the result is $eps$. Works equally well for maximization
  * with a small change in the code. See TernarySearch.h in the Various chapter for a
  * discrete version.
+ * Loops forever if eps is too small for the size of a and b (about $10^{-15} \cdot |b|$).
  * Usage:
 	double func(double x) { return 4+x+.3*x*x; }
 	double xmin = gss(-1000,1000,func);

@@ -12,6 +12,7 @@
  * neighbouring strings in the suffix array:
  * \texttt{lcp[i] = lcp(sa[i], sa[i-1])}, \texttt{lcp[0] = 0}.
  * The input string must not contain any nul chars.
+ * For \texttt{vector<int>}, all values must be in [1, lim).
  * Time: O(n \log n)
  * Status: stress-tested
  */

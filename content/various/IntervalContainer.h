@@ -4,6 +4,7 @@
  * Description: Add and remove intervals from a set of disjoint intervals.
  * Will merge the added interval with any overlapping intervals in the set when adding.
  * Intervals are [inclusive, exclusive).
+ * For \texttt{ll}, also change the cast \texttt{(int\&)}: it compiles, but gives wrong results.
  * Time: O(\log N)
  * Status: stress-tested
  */

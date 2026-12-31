@@ -8,6 +8,7 @@
  * For convex hull tangents, use the line: 
  * \texttt{\#define cmp(i,j) sgn(cross(dir(poly[(i)\%n]), dir(poly[(j)\%n])))}, and change \texttt{dir} to be a lambda function, 
  * returning a vector from its argument to the queried point.
+ * The hull must not have collinear points (so not from \texttt{hullIndices} as printed).
  * Time: O(\log n)
  * Status: stress-tested
  */

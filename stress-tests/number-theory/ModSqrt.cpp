@@ -18,5 +18,10 @@ next:;
 		ll y = rand() % p, x = sqrt(y * y % p, p);
 		assert(x == y || x == p - y);
 	}
+	mt19937_64 rng(1); // products of these do not fit in a ll
+	for (ll p : {8589934609LL, 2305843009213694009LL, 7000000000000000361LL}) rep(i,0,1000) {
+		ll y = rng() % p, x = sqrt(modmul(y, y, p), p);
+		assert(x == y || x == p - y);
+	}
 	cout<<"Tests passed!"<<endl;
 }
